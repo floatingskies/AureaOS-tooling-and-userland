@@ -1,21 +1,27 @@
 # Source-level fixes applied to a fetched tree before the build runs.
 #
-# Separate from isa-shims.txt (ISA level) and script-shims.tsv (maintainer
-# scripts): this is for defects in the upstream source that make the package
-# unusable in this image, where the fix is unambiguous and upstream-side.
+# Where this sits relative to the other shim passes, because the distinction
+# matters when something does not work:
 #
-# Format: <path-glob-relative-to-tree>\t<literal from>\t<literal to>
-# Blank lines and '#' comments ignored. Literal, not regex.
+#   isa-shims.txt     changes the ISA level the compiler targets
+#   source-shims.tsv  fixes defects in the upstream source itself
+#   branding-shims.tsv deliberate branding choices, not defects
+#   script-shims.tsv  fixes debian/ maintainer scripts that break when a
+#                     dependency was removed by dep-shims.pl
 #
+# Shim file format: "<path>\t<literal from>\t<literal to>", one per line.
+# The path is relative to the tree root and is treated as a glob, because the
+# PikaOS recipes copy themselves into a subdirectory before building
+# (main.sh does `cp -rvf ./* ./<name>/`), so the same file can be at either
+# src/main.rs or <name>/src/main.rs depending on how far the recipe got.
 # ---------------------------------------------------------------------------
-# custom-gui-packages/*: abort when $LANG has no .UTF-8 suffix
+# 1. custom-gui-packages/*: abort when $LANG has no .UTF-8 suffix
 # ---------------------------------------------------------------------------
 # Symptom, reproduced on pika-drivers 1.0.0-101pika7:
 #
 #   Process 366778 (pika-drivers) of user 1000 dumped core.
 #   Signal: 6 (ABRT)
 #   #2 abort (libc.so.6 + 0x28507)
-#   #3 n/a (pika-drivers + 0x1cdeba)
 #
 # Cause: src/main.rs does
 #
@@ -64,3 +70,96 @@
 # The glob matches either.
 src/main.rs	current_locale.strip_suffix(".UTF-8").unwrap()	current_locale.strip_suffix(".UTF-8").unwrap_or(&current_locale)
 src/main.rs	None => panic!("$LANG is not set"),	None => String::from("en_US.UTF-8"),
+# ---------------------------------------------------------------------------
+# 2. pika-device-manager: panics and shell errors when cfhdb is not installed
+# ---------------------------------------------------------------------------
+# Symptom, on a system where cfhdb is absent (which is every v2 system -- cfhdb
+# is a PikaOS-only package and dep-shims.tsv drops it from Depends):
+#
+#   chown: não foi possível acessar '/var/cache/cfhdb': Arquivo ou diretório inexistente
+#   bash: linha 6: pkexec: comando não encontrado
+#   thread '<unnamed>' panicked at src/config.rs:27:59:
+#     called `Result::unwrap()` on an `Err` value:
+#     Os { code: 2, kind: NotFound, message: "Arquivo ou diretório inexistente" }
+#
+# Three layers assume cfhdb, all of them now broken:
+#
+#   (a) src/config.rs reads /etc/cfhdb/profile-config.json, a file cfhdb owns,
+#       and unwraps the read. The profile URLs for pci/usb/dmi/bt all come from
+#       it, so with cfhdb gone every one of those is unreachable.
+#   (b) src/build_ui/loading/mod.rs runs a hardcoded shell script that chowns and
+#       chmods /var/cache/cfhdb, falling back to pkexec when that fails. With no
+#       cfhdb the first command fails, so it *always* falls through to pkexec --
+#       which then prints "command not found" and fails too, twice, before any
+#       UI appears.
+#   (c) the .unwrap() in (a) turns that into a hard abort on a background thread.
+#
+# Same root cause as the postinst fix in script-shims.tsv: cfhdb was removed on
+# purpose, and three pieces of code were not updated. What to do depends on the
+# layer, so:
+#
+#   (a) Fall back to cfhdb's own upstream URLs rather than aborting. The four
+#       URLs are cfhdb's, verbatim from its repository's profile-config.json:
+#         "pci_json_url": "https://git.pika-os.com/device-packages/cfhdb/raw/branch/main/profiles/pci.json"
+#         "usb_json_url": "https://git.pika-os.com/device-packages/cfhdb/raw/branch/main/profiles/usb.json"
+#         "dmi_json_url": "https://git.pika-os.com/device-packages/cfhdb/raw/branch/main/profiles/dmi.json"
+#         "bt_json_url":  "https://git.pika-os.com/device-packages/cfhdb/raw/branch/main/profiles/bt.json"
+#
+#       So the shim below introduces CFHDB_FALLBACK_JSON. That needs a second
+#       rewrite to add the constant, which is why the rules for this package
+#       are not all one-line substitutions.
+#   (a) Fall back to cfhdb's own upstream URLs rather than aborting. The app
+#       then works for anyone who has not installed cfhdb -- it just cannot read
+#       the *cached* profile database locally, which is an optimisation, not a
+#       requirement. Hardcoding the fallback keeps the app functional instead of
+#       making the whole GUI depend on an optional package.
+#
+#   (b) Guard the script on the directory existing, so it neither touches a
+#       missing path nor reaches for pkexec. The `if ...; then ...; fi` shape is
+#       load-bearing: `[ -d x ] && cmd` returns 1 when the test is false, and
+#       under the script's `set -e` that would be a non-zero exit -- the exact
+#       trap that made the first attempt at the postinst shim fail.
+#
+#   (c) Covered by (a): no unwrap on a missing file any more.
+#
+# The hardcoded URLs are cfhdb's, from its own repository. If they move, this
+# needs updating; that is preferable to a GUI that aborts, but it is a coupling
+# worth writing down rather than leaving for someone to rediscover.
+src/build_ui/loading/mod.rs	chown $USER:$USER -R /var/cache/cfhdb || pkexec chown $USER:$USER -R /var/cache/cfhdb 	if [ -d /var/cache/cfhdb ]; then chown $USER:$USER -R /var/cache/cfhdb || pkexec chown $USER:$USER -R /var/cache/cfhdb; fi
+src/build_ui/loading/mod.rs	chmod 777 -R /var/cache/cfhdb || pkexec chmod 777 -R /var/cache/cfhdb	if [ -d /var/cache/cfhdb ]; then chmod 777 -R /var/cache/cfhdb || pkexec chmod 777 -R /var/cache/cfhdb; fi
+src/build_ui/loading/mod.rs	rm -rf /var/cache/cfhdb/check_cmd.sh || pkexec rm -rf /var/cache/cfhdb/check_cmd.sh	if [ -d /var/cache/cfhdb ]; then rm -rf /var/cache/cfhdb/check_cmd.sh || pkexec rm -rf /var/cache/cfhdb/check_cmd.sh; fi
+src/config.rs	let json_content = std::fs::read_to_string(file_path).unwrap();	let json_content = std::fs::read_to_string(file_path).unwrap_or_else(|_| CFHDB_FALLBACK_JSON.to_string());
+# ---------------------------------------------------------------------------
+# 3. pika-drivers: parses an HTTP 403 HTML error page as JSON and aborts
+# ---------------------------------------------------------------------------
+# Symptom:
+#
+#   Downloading driver DB...
+#   Parsing Downloaded driver DB...
+#   thread '<unnamed>' panicked at src/build_ui/mod.rs:148:70:
+#     Unable to parse: Error("expected value", line: 1, column: 1)
+#   Aborted (core dumped)
+#
+# The download is
+#
+#   https://git.pika-os.com/custom-gui-packages/pika-drivers/raw/branch/main/driver-db.json
+#
+# and that URL answers HTTP 403 with a Cloudflare interstitial -- a 5659-byte
+# "<!DOCTYPE html> ... Just a moment..." page -- to a plain client. Confirmed by
+# fetching it: HTTP 403, content-type text/html.
+#
+# The code never looks at the status:
+#
+#   let data = reqwest::blocking::get(DRIVER_DB_JSON_URL).unwrap().text().unwrap();
+#   ...
+#   let res: serde_json::Value = serde_json::from_str(&data).expect("Unable to parse");
+#
+# reqwest does not treat 403 as an error, so both unwraps succeed, `data` is
+# HTML, and serde_json fails on the first byte with "expected value, line: 1,
+# column: 1" -- which is a useless message when the real problem is a 403 two
+# lines earlier. Under panic = "abort" that is SIGABRT.
+#
+# The fix checks the status before reading the body, and reports the status code
+# instead of a parse error, so the next person to hit this sees "HTTP 403" rather
+# than having to work out that a JSON parse failure means the server refused us.
+# The DB being unreachable is not fatal -- the GUI should say so and carry on.

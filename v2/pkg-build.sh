@@ -92,6 +92,13 @@ fetch_source() {
     fi
   done
 
+  # Fixes that must add code rather than rewrite a line -- currently just the
+  # cfhdb fallback constant that source-shims.tsv's config.rs rule references.
+  # Runs after it so the constant exists by the time the rewrite points at it.
+  if [ -s "$HERE/ci/insert-shims.txt" ]; then
+    perl "$HERE/ci/apply-insert-shims.pl" "$HERE/ci/insert-shims.txt" "$dst" || exit 1
+  fi
+
   # The other half of the dep-shim job. Dropping a dependency also removes
   # whatever that package created on disk, and a maintainer script that walks
   # the removed path now fails under `set -e`, leaving the package
@@ -224,6 +231,8 @@ fingerprint() {
   sha256sum "$HERE/ci/apply-script-shims.pl" | cut -d' ' -f1
   sha256sum "$HERE/ci/source-shims.tsv" | cut -d' ' -f1
   sha256sum "$HERE/ci/branding-shims.tsv" | cut -d' ' -f1
+  sha256sum "$HERE/ci/insert-shims.txt" | cut -d' ' -f1
+  sha256sum "$HERE/ci/apply-insert-shims.pl" | cut -d' ' -f1
   sha256sum "$HERE/ci/apply-source-shims.pl" | cut -d' ' -f1
   # The v3->v2 hardcode rewrites change the build result, so they are part of
   # the identity of a cached deb just like the flags themselves.

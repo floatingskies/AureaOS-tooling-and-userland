@@ -72,7 +72,27 @@ AVX2_INSNS='\b(vpternlog[a-z]*|vpbroadcast[bwdqs]|vpermd|permd|vpblendm[bwd]|vpb
 
 FMA_INSNS='\b(vfmadd[0-9a-z]*|vfmsub[0-9a-z]*|vfnmadd[0-9a-z]*|vfnmsub[0-9a-z]*)\b'
 
-BMI_INSNS='\b(andn|bextr|blsi|blsmsk|blsr|bzhi|mulx|pdep|pext|sarx|shlx|shrx|bextrq|tzcnt|lzcnt)\b'
+# BMI1/BMI2, minus tzcnt/lzcnt -- see the note on those two below.
+BMI_INSNS='\b(andn|bextr|blsi|blsmsk|blsr|bzhi|mulx|pdep|pext|sarx|shlx|shrx|bextrq)\b'
+
+# tzcnt and lzcnt are NOT unconditionally BMI1, and listing them here was a
+# false positive on every binary in the fleet. Their encoding is
+#
+#     f3 0f bc   tzcnt      (also assembles as "rep bsf")
+#     f3 0f bd   lzcnt      (also assembles as "rep bsr")
+#
+# and on a CPU without BMI1 those decode as plain bsf/bsr, which is the whole
+# point of the F3 prefix -- it is a backwards-compatible encoding, so a compiler
+# is free to emit it unconditionally. Only the VEX/F2 forms (f2 0f bc) truly
+# require BMI1.
+#
+# Confirmed by compiling __builtin_ctz at -march=x86-64-v2:
+#
+#     2:  f3 0f bc c7    tzcnt  %edi,%eax
+#
+# So a v2 binary is *expected* to contain tzcnt, and flagging it means the
+# checker reports a defect in every correct build. To tell the two apart the raw
+# bytes are needed, which is why the disassembly below keeps them.
 
 MOVBE='\bmovbe\b'
 
@@ -104,7 +124,11 @@ check_one() {
     total=$((total + 1))
 
     local dis
-    dis="$(objdump -d --no-show-raw-insn "$f" 2>/dev/null)" || continue
+    # Raw bytes are KEPT. They look like noise in the output, but they are the
+    # only way to distinguish a backwards-compatible F3-encoded tzcnt from a
+    # BMI1-only VEX-encoded one, and dropping them with --no-show-raw-insn is
+    # what made every tzcnt in the fleet look like a violation.
+    dis="$(objdump -d "$f" 2>/dev/null)" || continue
     [ -n "$dis" ] || continue
 
     # Tag every instruction with the symbol it belongs to. objdump emits one
@@ -136,6 +160,18 @@ check_one() {
       printf '  NOTE %s: %s use(s) of 256-bit %%ymm (AVX2)\n' "${f#$tmp/}" "$hits"
       printf '       %s\n' "$sample"
       findings=$((findings + hits))
+    fi
+
+    # tzcnt/lzcnt are counted separately and only when VEX-encoded, because
+    # that is the only case that needs BMI1. See the note above BMI_INSNS.
+    compat="$(printf '%s\n' "$dis" | grep -cE '\b(f3 0f (bc|bd))\b' || true)"
+    bmi_tz="$(printf '%s\n' "$dis" | grep -E '\b(tzcnt|lzcnt)\b' | grep -cvE '\bf3 0f (bc|bd)\b' || true)"
+    if [ "$bmi_tz" -gt 0 ]; then
+      printf '  NOTE %s: %s VEX-encoded tzcnt/lzcnt (needs BMI1)\n' "${f#$tmp/}" "$bmi_tz"
+      findings=$((findings + bmi_tz))
+    elif [ "$compat" -gt 0 ]; then
+      printf '  note %s: %s F3-encoded tzcnt/lzcnt, fine on v2 (decodes as bsf/bsr)\n' \
+        "${f#$tmp/}" "$compat"
     fi
 
     for group in "AVX2:$AVX2_INSNS" "FMA:$FMA_INSNS" "BMI:$BMI_INSNS" "MOVBE:$MOVBE"; do

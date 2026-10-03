@@ -61,7 +61,27 @@ general-packages/pika-sources
 boot-packages/plymouth-theme-pika
 kde-packages/papirus-colors
 kde-packages/pika-kde-settings
-kde-packages/pika-kde-desktop
+# kde-packages/pika-kde-desktop
+#
+# Left out on purpose, and NOT a build problem: rebuilding it changes nothing.
+# It is a metapackage whose chain ends at pika-baseos-minimal, which Depends on
+# five packages that do not exist in Debian sid:
+#
+#     kbd-data   sudo-rs   software-properties-common   auto-complete-el
+#     dbus-broker
+#
+# The last two exist under different names or in a different form; the first
+# three are Ubuntu/pikaOS names for things sid calls console-data, sudo and
+# bash-completion. So the install can never complete on a plain sid base, and
+# neither pika-baseos nor anything depending on it can reach "install ok
+# installed".
+#
+# Adding those five to dep-shims.tsv would make it installable, at the cost of
+# claiming PikaOS's base system is ours when most of it would be Debian's
+# repackaged. The ISO recipe makes the same trade: iso-v2/info.sh does not list
+# pika-kde-desktop either. KDE is installed from Debian's kde-plasma-desktop and
+# the PikaOS skin (pika-kde-settings) is layered on top.
+# kde-packages/pika-kde-desktop
 
 # general-packages/pika-lightdm: a display-manager theme, but the image ships
 # GDM/SDDM, not LightDM. Excluded with the reason rather than silently.

@@ -1,0 +1,90 @@
+# Source fixes that insert code rather than rewriting a single line.
+#
+# v2/ci/source-shims.tsv does one-line literal substitutions. This file handles
+# the fixes that must *add* something -- here, a constant that a one-line rewrite
+# then references.
+#
+# Format:
+#
+#   <path-glob>
+#   <<<INSERT
+#   ...block...
+#   >>>
+#   <the existing line to insert immediately before>
+#   ---
+#
+# Both halves are explicit on purpose. An earlier version inferred the anchor
+# from the block itself and got it wrong three times: first anchoring on the
+# block's first line, then on its first non-comment line, and each time the
+# anchor was a line that did not exist in the file because it was the code being
+# inserted. Every miss printed "anchor not found, skipping" and inserted
+# nothing, leaving the one-line rewrite referencing an undefined constant --
+# which would have failed at the Rust compile step rather than at the shim, with
+# a much worse error message.
+#
+# Naming the anchor line outright means the spec says exactly what it needs and
+# the applier has nothing to guess.
+
+src/config.rs
+<<<INSERT
+/// Fallback used when /etc/cfhdb/profile-config.json is absent, i.e. when the
+/// PikaOS-only cfhdb package is not installed. Those are cfhdb's own upstream
+/// URLs, copied verbatim from its profile-config.json, so the app still finds
+/// the profile database over the network instead of aborting.
+const CFHDB_FALLBACK_JSON: &str = r#"{"pci_json_url":"https://git.pika-os.com/device-packages/cfhdb/raw/branch/main/profiles/pci.json","usb_json_url":"https://git.pika-os.com/device-packages/cfhdb/raw/branch/main/profiles/usb.json","dmi_json_url":"https://git.pika-os.com/device-packages/cfhdb/raw/branch/main/profiles/dmi.json","bt_json_url":"https://git.pika-os.com/device-packages/cfhdb/raw/branch/main/profiles/bt.json"}"#;
+>>>
+fn get_profile_url_config() -> ProfileUrlConfig {
+---
+
+# Symptom this fixes, on any system where cfhdb is not installed -- which is
+# every v2 system, since cfhdb is PikaOS-only and dep-shims.tsv drops it from
+# Depends:
+#
+#   thread '<unnamed>' panicked at src/config.rs:27:59:
+#     called `Result::unwrap()` on an `Err` value:
+#     Os { code: 2, kind: NotFound, message: "Arquivo ou diretório inexistente" }
+#
+# config.rs reads the profile URLs from /etc/cfhdb/profile-config.json, which
+# cfhdb owns and installs, and unwraps the read. With cfhdb gone the file is
+# absent and the unwrap aborts a background thread, so the window never opens.
+#
+# The four URLs are cfhdb's own, copied verbatim from its repository's
+# profile-config.json. The app then fetches the profile database over the
+# network instead of aborting. It loses only cfhdb's local cache, which is an
+# optimisation rather than a requirement.
+#
+# These URLs are a coupling: if cfhdb moves them, this block needs updating.
+# That is still preferable to a GUI that hard-aborts when an optional package is
+# missing, and this comment is where to look when it breaks.
+
+src/build_ui/mod.rs
+<<<INSERT
+        // A driver DB we cannot fetch must not be fatal. The URL sits
+        // behind a CDN that answers unauthenticated requests with an
+        // HTML challenge page, and reqwest does not treat 403 as an
+        // error -- so without this the HTML reaches serde_json, which
+        // fails with "expected value, line: 1, column: 1" and, under
+        // panic = "abort", kills the process. Checking the status here
+        // is what turns an unactionable parse error into "HTTP 403".
+        let resp = match reqwest::blocking::get(DRIVER_DB_JSON_URL) {
+            Ok(r) => r,
+            Err(e) => {
+                println!("Could not reach the driver DB: {}", e);
+                return;
+            }
+        };
+        if !resp.status().is_success() {
+            println!("Driver DB unavailable: HTTP {}", resp.status());
+            return;
+        }
+        let data = match resp.text() {
+            Ok(t) => t,
+            Err(e) => {
+                println!("Could not read the driver DB: {}", e);
+                return;
+            }
+        };
+>>>
+        let data = reqwest::blocking::get(DRIVER_DB_JSON_URL)
+---
+
