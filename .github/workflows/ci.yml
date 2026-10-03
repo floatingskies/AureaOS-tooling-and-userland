@@ -382,6 +382,24 @@ jobs:
           echo "fleet=$n chunk=$CHUNK -> $(( (n + CHUNK - 1) / CHUNK )) job(s)"
           [ "$CHUNK" -le 256 ] || { echo "::error::CHUNK=$CHUNK exceeds the 256-job cap"; exit 1; }
 
+  installer-paths:
+    name: installer handles disk paths with spaces
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the partitioning tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdisk
+
+      # "block not found" on a labelled SSD is the failure being guarded
+      # against. The test exercises real sgdisk against a sparse image with a
+      # space in its name, and checks that every command taking a device path
+      # receives it as one argv entry.
+      - name: Run the disk-path test
+        run: v2/ci/test-paths-with-spaces.sh
+
   shellcheck:
     name: shellcheck image build + installer
     runs-on: ubuntu-latest

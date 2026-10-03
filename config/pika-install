@@ -112,8 +112,52 @@ require_root() {
 }
 
 # ---- disk naming (handles NVMe/MMC "p" separator) --------------------------
+# Returns the path of partition $n on disk $1.
+#
+# Kernel device names have a partition-separator convention: names ending in a
+# digit need "p" (/dev/nvme0n1p1, /dev/mmcblk0p1) and the rest do not
+# (/dev/sda1). That is what the case below implements.
+#
+# It is deliberately restricted to kernel device names. /dev/disk/by-* symlinks
+# are NOT kernel names, they point at whole devices and never at partitions, so
+# there is no correct string to build from one. The obvious-looking
+# concatenation is actively harmful:
+#
+#     DISK="/dev/disk/by-label/My Data Disk"
+#     -> /dev/disk/by-label/My Data Disk1     (nonexistent)
+#
+# and for a label ending in a digit it is worse, because the "p" branch fires:
+#
+#     DISK="/dev/disk/by-label/Backup2"
+#     -> /dev/disk/by-label/Backup2p1        (glues a separator on as well)
+#
+# Both fail later as "no such file" from sgdisk or mkfs, which reads as the
+# disk being undetectable. So reject the path up front and say what to do, and
+# for by-id/by-path symlinks -- which DO resolve to a real kernel name, and are
+# what an operator wanting a stable reference should be using -- resolve through
+# to that name first.
 part_name() {
     local disk="$1" n="$2"
+
+    case "$disk" in
+        /dev/disk/by-*)
+            # Resolve to the real kernel device name, so the convention below
+            # applies to it. readlink -f collapses the symlink chain; if that
+            # fails there is nothing sane to do and the caller is better served
+            # by a clear message than by a mangled path.
+            local real
+            real="$(readlink -f "$disk" 2>/dev/null || true)"
+            if [ -z "$real" ] || [ ! -e "$real" ]; then
+                die "cannot resolve ${disk} to a device; pass the kernel name (e.g. ${disk##*/} is not a partition path) or use a by-id/by-path symlink"
+            fi
+            disk="$real"
+            ;;
+        /dev/*) ;;
+        *)
+            die "unusable disk path '${disk}': expected /dev/sdX, /dev/nvmeXnY or /dev/mmcblkX"
+            ;;
+    esac
+
     case "$disk" in
         *[0-9]) printf '%sp%s\n' "$disk" "$n" ;;
         *)      printf '%s%s\n'  "$disk" "$n" ;;
