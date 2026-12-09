@@ -120,3 +120,8 @@ pika-nvidia-config	-
 # sid calls the firmware blob set firmware-linux (the Ubuntu name is
 # linux-firmware); keep the firmware instead of dropping it.
 linux-firmware	firmware-linux
+
+# Debian sid renamed GTK 3 for the 64-bit time_t transition.
+libgtk-3-0	libgtk-3-0t64
+# otter-layouts is a PikaOS-only helper; the desktop does not need it.
+otter-layouts	-

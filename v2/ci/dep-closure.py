@@ -127,7 +127,9 @@ def main():
                 external.add(dep)
 
     if missing_from_pool:
-        print("recipe names that are not in the v2 repository index:")
+        # stderr only: stdout is the dependency list the caller checks against
+        # apt, and this header was read as a package name.
+        print("recipe names that are not in the v2 repository index:", file=sys.stderr)
         for name in sorted(missing_from_pool):
             print("  " + name, file=sys.stderr)
 

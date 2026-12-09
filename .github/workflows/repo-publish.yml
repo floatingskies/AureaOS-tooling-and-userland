@@ -108,6 +108,26 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: repo
+
+      # deploy-pages looks the artifact up by name and failed with "No
+      # artifacts named github-pages" when the upload had not registered yet.
+      - name: Wait for the Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+                   --jq '[.artifacts[] | select(.name == "github-pages")] | length') "
+            if [ "${n:-0}" -gt 0 ]; then
+              echo "github-pages artifact is visible"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::the github-pages artifact never became visible"
+          exit 1
+
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v4
