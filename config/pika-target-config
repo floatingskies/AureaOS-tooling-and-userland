@@ -1,0 +1,87 @@
+#!/bin/bash
+# renardOS :: turn an unpacked live rootfs into an installed system
+#
+# Usage: pika-target-config [ROOT]
+#
+# ROOT defaults to /mnt. Calamares calls this from a shellprocess instance with
+# ${ROOT} expanded to its target mount point.
+#
+# The target is a copy of the live rootfs, so it still carries live-session
+# state: a file: apt repo on the ISO, passwordless sudo for the live user, an
+# SDDM autologin, and an initramfs full of live-boot hooks. This script removes
+# that state and writes what an installed system needs instead.
+#
+# It is idempotent and safe to run by hand on an installed system.
+set -euo pipefail
+
+ROOT="${1:-${ROOT:-/mnt}}"
+DEBIAN_MIRROR="${DEBIAN_MIRROR:-http://deb.debian.org/debian}"
+DEBIAN_SUITE="${DEBIAN_SUITE:-sid}"
+PIKA_V2_REPO_URL="${PIKA_V2_REPO_URL:-https://floatingskies.github.io/pikaos-v2}"
+
+[ -d "$ROOT/etc" ] || { echo "pika-target-config: no /etc under ROOT=$ROOT" >&2; exit 1; }
+
+say() { printf '  %s\n' "$*"; }
+
+# ---- 1. apt sources --------------------------------------------------------
+# The live sources.list points at file:/opt/v2repo, which only exists on the
+# ISO. Left in place, every apt update on the installed system fails.
+say "apt sources: Debian ${DEBIAN_SUITE} + the PikaOS v2 package repo"
+mkdir -p "$ROOT/etc/apt/sources.list.d"
+cat > "$ROOT/etc/apt/sources.list" <<EOF
+deb $DEBIAN_MIRROR $DEBIAN_SUITE main contrib non-free non-free-firmware
+EOF
+cat > "$ROOT/etc/apt/sources.list.d/pikaos-v2.list" <<EOF
+# PikaOS v2 packages (flat, un-signed repository).
+# Keep this line so the installed system receives PikaOS-v2 updates.
+deb [trusted=yes] $PIKA_V2_REPO_URL ./
+EOF
+# Drop any leftover entry that points at the live medium.
+if [ -d "$ROOT/etc/apt/sources.list.d" ]; then
+    grep -rlF 'file:/opt/v2repo' "$ROOT/etc/apt/sources.list.d" 2>/dev/null \
+        | while IFS= read -r f; do rm -f "$f"; done || true
+fi
+
+# ---- 2. apt behaviour ------------------------------------------------------
+# The live session sets Assume-Yes so its own tooling never blocks. On an
+# installed system that turns every `apt upgrade` into an unattended one, which
+# is not what a daily driver should do.
+say "apt behaviour: no Assume-Yes, periodic list updates on"
+mkdir -p "$ROOT/etc/apt/apt.conf.d"
+cat > "$ROOT/etc/apt/apt.conf.d/99-renardos" <<'EOF'
+// renardOS installed system.
+APT::Install-Recommends "true";
+APT::Install-Suggests "false";
+APT::Keep-Downloaded-Packages "false";
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "0";
+Acquire::Languages "none";
+EOF
+
+# ---- 3. remove live-session state -----------------------------------------
+say "removing live-session autologin and passwordless sudo"
+rm -f "$ROOT"/etc/sudoers.d/live-*
+rm -f "$ROOT/etc/sddm.conf.d/10-renardos-live.conf"
+rm -rf "$ROOT/etc/systemd/system/getty@tty1.service.d"
+rm -f "$ROOT/etc/renardos-release"
+
+# The installer must not offer itself again on the installed system. The
+# Calamares package stays installed (Debian ships it), but its menu entry goes:
+# started from an installed system it would partition the disk and only then
+# fail to find the live squashfs.
+rm -f "$ROOT/etc/xdg/autostart/pika-installer-prompt.desktop"
+rm -f "$ROOT/usr/share/applications/pika-install-cli.desktop"
+rm -f "$ROOT/usr/share/applications/pika-installer.desktop"
+rm -f "$ROOT/usr/share/applications/calamares.desktop"
+rm -f "$ROOT/etc/polkit-1/rules.d/49-pika-install.rules"
+
+# ---- 4. initramfs ----------------------------------------------------------
+# The live initramfs forces squashfs/overlay/loop/iso9660 in. An installed
+# system boots from a normal root and does not need any of them.
+say "initramfs module list reset"
+mkdir -p "$ROOT/etc/initramfs-tools"
+cat > "$ROOT/etc/initramfs-tools/modules" <<'EOF'
+# renardOS installed system: no live-boot modules.
+EOF
+
+say "target configuration done"

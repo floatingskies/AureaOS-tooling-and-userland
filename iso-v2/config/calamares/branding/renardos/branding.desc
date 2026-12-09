@@ -1,0 +1,43 @@
+# renardOS :: Calamares branding
+#
+# The logo is staged at build time from branding/renardOS.png (see
+# iso-v2/inner-build.sh), so this file only names it.
+#
+# The colours are red: the sidebar is near-black with a red current step, and
+# stylesheet.qss makes the default button red.
+---
+componentName: renardos
+
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 860px,600px
+windowPlacement: center
+
+strings:
+    productName:         renardOS
+    shortProductName:    renardOS
+    version:             1.0
+    shortVersion:        1.0
+    versionedName:       renardOS 1.0 (x86-64-v2)
+    shortVersionedName:  renardOS
+    bootloaderEntryName: renardOS
+    productUrl:          https://github.com/floatingskies/pikaos-v2
+    supportUrl:          https://github.com/floatingskies/pikaos-v2/issues
+    knownIssuesUrl:      https://github.com/floatingskies/pikaos-v2/issues
+    releaseNotesUrl:     https://github.com/floatingskies/pikaos-v2
+    donateUrl:           https://github.com/floatingskies/pikaos-v2
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "logo.png"
+
+style:
+    SidebarBackground:        "#1a0d0d"
+    SidebarText:              "#ffffff"
+    SidebarTextCurrent:       "#ffffff"
+    SidebarBackgroundCurrent: "#c82d2d"

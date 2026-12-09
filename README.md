@@ -1,10 +1,10 @@
-# PikaOS v2
+# renardOS
 
 A gaming-oriented Linux distribution built on the PikaOS component set,
 recompiled and retargeted for **x86-64-v2** hardware — which means it actually
 runs on **Sandy Bridge and Ivy Bridge** machines such as the Core i5-3550.
 
-Two desktop editions: **GNOME** and **KDE Plasma**.
+The desktop is **KDE Plasma 6**.
 
 ---
 
@@ -59,7 +59,7 @@ missing_v3=avx2 bmi1 bmi2 fma movbe
 verdict=x86-64-v2: this image is a perfect fit. x86-64-v3 packages would SIGILL.
 ```
 
-| Level | CPU generation | PikaOS v2 | v3 build |
+| Level | CPU generation | renardOS | v3 build |
 |---|---|---|---|
 | `v1` | pre-2008 | may not run | no |
 | `v2` | Nehalem (2008) → Ivy Bridge (2012) | **runs** | no |
@@ -87,18 +87,119 @@ UEFI boot via a GRUB `BOOTX64.EFI` El Torito image.
 
 ---
 
+## Branding
+
+renardOS keeps the PikaOS **packages** — pikman, the themes, the tools — but
+does not present PikaOS branding. `iso-v2/config/renardos-port.sh` writes the
+identity and removes the PikaOS artwork from the image:
+
+| Item | Value |
+|---|---|
+| name | `renardOS` (`ID=renardos`, `ID_LIKE=debian`) |
+| logo | `branding/renardOS.png`, installed as `renardos-logo` |
+| accent colour | red `#c82d2d` (`200,45,45`) |
+| colour scheme | `RenardOS.colors`, a Breeze Dark scheme with a red accent |
+| look-and-feel | `org.renardos.desktop` |
+| wallpaper | Adventure Time day/night pair by default; every image in `wallpapers/` is selectable |
+| plymouth | `renardos` theme: logo on a dark red background |
+| GRUB | red highlight, in the live menu and on the installed system |
+| live user | `renard` / `renard` |
+
+The default wallpaper is a day/night pair from the repo's `wallpapers/` folder:
+`adventure-time-daytime.jpg` by day and `adventure-time-sunrise.jpg` at night.
+`renardos-port.sh` builds it as one KDE wallpaper package,
+`/usr/share/wallpapers/renardOS-adventure-time/`, with the light image in
+`contents/images/` and the dark image in `contents/images_dark/`. The layout
+sets `DynamicMode` to 1 (`DayNight`), so Plasma switches the image by time of
+day. This needs Plasma 6.4 or later.
+
+Every other image in `wallpapers/` is installed twice: as a plain file in
+`/usr/share/backgrounds/renardOS/`, and as its own KDE wallpaper package under
+`/usr/share/wallpapers/renardOS-<name>/`, so each one is selectable in Desktop
+Settings. The day/night XMLs in `wallpapers/dynamic/` are installed with their
+paths rewritten.
+
+Debian's `desktop-base` is installed as well, so every Debian theme is in the
+chooser too, including the swirl without the wordmark (`FuturePrototype`) and
+the with-logo variant. The PikaOS `desktop-base` is not installed, because it
+would replace Debian's and take the Debian wallpapers with it.
+
+The PikaOS logo, wallpapers and plymouth theme are deleted from the image. The
+packages that shipped them stay installed, and their copyright notices stay in
+`/usr/share/doc/renardos/copyright`.
+
+---
+
+## Installer: Calamares, with a CLI fallback
+
+The live session offers **Calamares** — the same graphical installer most
+Debian derivatives use — from a desktop icon, the application menu, and a
+once-per-boot prompt. It unpacks the live squashfs onto the target disk and
+configures it: locale, keyboard, user, hostname, fstab, GRUB, initramfs.
+
+Configuration lives in `iso-v2/config/calamares/` and is installed to
+`/etc/calamares/`:
+
+| File | What it decides |
+|---|---|
+| `settings.conf` | the page sequence and the two custom steps |
+| `modules/partition.conf` | GPT, ESP at `/boot/efi`, ext4 default, zram instead of swap |
+| `modules/users.conf` | groups, `sudo`, no root password, autologin optional |
+| `modules/bootloader.conf` | **GRUB** for UEFI and BIOS, EFI fallback path |
+| `modules/packages.conf` | removes `live-boot` from the target |
+| `modules/unpackfs.conf` | the live squashfs (path rewritten at launch) |
+| `branding/renardos/` | product name, logo, red colours |
+
+Two custom steps run outside the stock modules:
+
+* `pika-cpu-gate` is the **first** exec step, before `partition`. It runs the
+  same detector as the live session and aborts the install on a CPU below
+  x86-64-v2. The launcher (`pika-installer`) runs the check again before
+  Calamares starts, so the user normally sees a dialog, not a failed install.
+* `pika-target-config` turns the unpacked live rootfs into an installed
+  system: it rewrites apt sources (the live `file:/opt/v2repo` repo is gone),
+  drops the live autologin and passwordless sudo, removes the install prompt,
+  and resets the initramfs module list.
+
+`config/pika-install` stays as the text-mode installer (`pika-install-cli`).
+It does the same job without a GUI and is the fallback when Calamares cannot
+start.
+
+---
+
+## Daily-driver defaults
+
+A fresh install is meant to be usable on first boot, not after a day of
+fixing things. `iso-v2/config/pika-qol.sh` writes these into the image, so the
+installer copies them to the target:
+
+| Area | What you get |
+|---|---|
+| memory | zram swap (`systemd-zram-generator`, zstd, half of RAM up to 4G) and `earlyoom` |
+| audio | PipeWire + WirePlumber, Bluetooth codecs |
+| Bluetooth | `bluez` + the Plasma applet |
+| printing | CUPS, the KDE print manager, Avahi discovery |
+| updates | Discover + PackageKit, firmware updates through `fwupd` |
+| hardware | power profiles, `thermald`, KScreen, screen locker, firewall settings |
+| files | Dolphin with thumbnails, Ark, Kate, Okular, Gwenview, Spectacle, KCalc |
+| browser | Firefox ESR |
+| fonts | Noto + colour emoji |
+| gaming | `gamemode`, MangoHud, vkBasalt, GOverlay, and the Proton sysctls |
+| comfort | `xdg-user-dirs`, KWallet PAM unlock, a 200M journal cap |
+
+The KDE debloat list was also cut back: it used to purge Kate, Okular,
+Gwenview, Spectacle, `kio-extras` and `bluedevil`, which left the desktop
+without a text editor, a screenshot tool, thumbnails or Bluetooth.
+
+---
+
 ## Editions
 
 | ISO | Size | Desktop |
 |---|---|---|
-| `pikaos-v2-gnome-<tag>.iso` | ~3.5G | GNOME 50 + GDM |
-| `pikaos-v2-kde-<tag>.iso` | ~4.5G | KDE Plasma 6 + SDDM |
+| `renardOS-KDE-amd64-<date>-<patch>.iso` | ~4.5G | KDE Plasma 6 + SDDM |
 
-Both carry the PikaOS visual identity: the upstream wallpapers, the
-`org.pikaos.breeze-theme` / `org.pikaos.kde-theme` Plasma look-and-feel, the
-GNOME GTK-4 theme and assets, and dark-mode defaults.
-
-Live user: **`pika`** / **`pika`**
+Live user: **`renard`** / **`renard`**
 
 ---
 
@@ -147,8 +248,14 @@ full ISO build, since the rootfs alone exceeds a runner's ephemeral disk:
 * no `x86-64-v3` / `mavx2` / `mfma` flag anywhere in the v2 build config
 * the CPU level detector classifies v1/v2/v3 correctly
 * the installer targets GRUB for both UEFI and BIOS and never rEFInd
+* every Calamares YAML file parses, the page sequence is complete, and the CPU
+  gate is the first exec step
+* the Calamares target step removes `live-boot` and rewrites apt sources
+* the identity is renardOS, the colours are red, every image in `wallpapers/`
+  becomes a KDE wallpaper package, and the PikaOS artwork is removed while the
+  packages stay
 * no reference to the PikaOS upstream apt repo
-* `shellcheck` over the image build, the installer and the v2 tooling
+* `shellcheck` over the image build, both installers and the v2 tooling
 
 The package fleet, the ISO and the boot smoke test live in `pipeline.yml`,
 because they need the builder images and the full disk a runner only has once.
@@ -165,8 +272,20 @@ config/
     i386.sh               32-bit (Steam/Proton) build flags
   kernel/pika-v2.fragment kernel tuning
   pika-cpuidetect         x86-64 level detector
-  pika-install            installer (detector gate + GRUB)
+  pika-install            text-mode installer (detector gate + GRUB)
+  pika-installer          graphical installer launcher (CPU gate + pkexec)
+  pika-installer-root     root helper: resolves the squashfs, starts Calamares
+  pika-installer-prompt   once-per-boot install prompt
+  pika-cpu-gate           Calamares' first exec step
+  pika-target-config      live rootfs -> installed system
+branding/
+  renardOS.png            the distro logo
+wallpapers/               the distro wallpaper set (installed as KDE packages)
 iso-v2/                   the v2 live ISO build (GRUB2 + Debian live-boot)
+  config/calamares/       Calamares settings, modules and renardOS branding
+  config/renardos/        red colour scheme, look-and-feel, plymouth theme
+  config/renardos-port.sh os-release, logo, wallpaper, PikaOS artwork removal
+  config/pika-qol.sh      daily-driver defaults (zram, services, sysctls)
 v2/                       x86-64-v2 package fleet, build cache and apt index
 .github/workflows/ci.yml  fast checks on every push
 .github/workflows/pipeline.yml  images -> packages -> repo -> ISO

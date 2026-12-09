@@ -1,0 +1,19 @@
+# renardOS :: system-wide KDE defaults
+#
+# ColorScheme points at /usr/share/color-schemes/RenardOS.colors, a Breeze Dark
+# scheme with the accent changed to red. AccentColor is the Plasma 6 accent
+# override, so selections, focus rings and sliders are red everywhere.
+#
+# LookAndFeelPackage is renardOS's own package: it sets the Debian swirl
+# wallpaper (FuturePrototype, no wordmark) for new users.
+[General]
+ColorScheme=RenardOS
+AccentColor=200,45,45
+BrowserApplication=firefox-esr.desktop
+XftAntialias=true
+XftHintStyle=hintslight
+XftSubPixel=rgb
+
+[KDE]
+LookAndFeelPackage=org.renardos.desktop
+SingleClick=false

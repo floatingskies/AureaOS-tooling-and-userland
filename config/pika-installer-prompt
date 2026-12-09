@@ -1,0 +1,32 @@
+#!/bin/bash
+# renardOS :: live-session install prompt
+#
+# Autostarted once per live boot. It offers the graphical installer and gets
+# out of the way if the user wants to keep trying the live session.
+#
+# The installed system does not carry this file: pika-target-config removes it.
+set -uo pipefail
+
+INSTALLER="${INSTALLER:-/usr/bin/pika-installer}"
+
+# Nothing to do without a graphical session.
+[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || exit 0
+
+TITLE="renardOS"
+TEXT="Install renardOS on this computer?
+
+You can keep using the live session without installing."
+
+if command -v kdialog >/dev/null 2>&1; then
+    if kdialog --title "$TITLE" --yesno "$TEXT" \
+            --yes-label "Install" --no-label "Try it"; then
+        exec "$INSTALLER"
+    fi
+elif command -v zenity >/dev/null 2>&1; then
+    if zenity --question --title "$TITLE" --text "$TEXT" \
+            --ok-label "Install" --cancel-label "Try it"; then
+        exec "$INSTALLER"
+    fi
+fi
+
+exit 0

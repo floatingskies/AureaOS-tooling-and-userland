@@ -1,0 +1,48 @@
+#!/bin/bash
+# renardOS :: graphical installer launcher
+#
+# Runs as the live user. It checks the CPU level first, so an unsupported
+# machine gets a clear dialog instead of a failed install, then hands over to
+# the root helper through pkexec.
+#
+# The command-line installer (pika-install-cli) stays available as a fallback.
+set -uo pipefail
+
+DETECT="${DETECT:-/usr/bin/pika-cpuidetect}"
+ROOT_HELPER="${ROOT_HELPER:-/usr/bin/pika-installer-root}"
+
+# Show a message with whichever dialog tool the session has.
+dialog_error() {
+    local text="$1"
+    if command -v kdialog >/dev/null 2>&1; then
+        kdialog --title "renardOS" --error "$text"
+    elif command -v zenity >/dev/null 2>&1; then
+        zenity --error --title "renardOS" --text "$text"
+    else
+        printf '%s\n' "$text" >&2
+    fi
+}
+
+out="$("$DETECT" 2>/dev/null || true)"
+level="$(printf '%s\n' "$out" | sed -n 's/^level=//p')"
+model="$(printf '%s\n' "$out" | sed -n 's/^model=//p')"
+
+case "$level" in
+    v2|v3) ;;
+    *)
+        dialog_error "This processor is not supported.
+
+Processor: ${model:-unknown}
+Detected level: ${level:-unknown}
+
+renardOS needs x86-64-v2 (Nehalem, 2008, or newer).
+The command-line installer can still try:
+  sudo pika-install-cli --yes"
+        exit 1
+        ;;
+esac
+
+if command -v pkexec >/dev/null 2>&1; then
+    exec pkexec "$ROOT_HELPER"
+fi
+exec sudo "$ROOT_HELPER"

@@ -1,5 +1,5 @@
 #! /bin/bash
-# PikaOS-v2 live ISO pipeline. Runs INSIDE the privileged pika-iso-v2 container
+# renardOS live ISO pipeline. Runs INSIDE the privileged pika-iso-v2 container
 # with the project root bind-mounted at /build. UEFI-only, GRUB2 + Debian
 # live-boot + xorriso, but the rootfs is built from Debian sid plus the local
 # x86-64-v2 PikaOS repo.
@@ -25,7 +25,7 @@ die() { printf '\033[1;31m!!! %s\033[0m\n' "$*" >&2; exit 1; }
 
 case "$MODE" in
     minimal) PKGS="$BASE_PKGS $INSTALLER_PKGS $CODEC_PKGS" ;;
-    full)    PKGS="$BASE_PKGS $INSTALLER_PKGS $FIRMWARE_PKGS $DESKTOP_PKGS $CODEC_PKGS $PIKA_PKGS" ;;
+    full)    PKGS="$BASE_PKGS $INSTALLER_PKGS $FIRMWARE_PKGS $DESKTOP_PKGS $CODEC_PKGS $GAMING_PKGS $PIKA_PKGS" ;;
     *)       die "unknown MODE '$MODE' (use minimal|full)" ;;
 esac
 
@@ -94,6 +94,17 @@ deb http://deb.debian.org/debian sid main contrib non-free non-free-firmware
 deb [trusted=yes] file:$REPO_MNT ./
 EOF
 
+# Debian's desktop-base supplies the wallpapers, the GRUB background and the
+# swirl logo. The PikaOS rebuild of the same package carries PikaOS artwork and
+# would replace it, so pin the Debian one. Without this the image can end up
+# with no Debian wallpapers at all.
+mkdir -p "$ROOTFS_PATH/etc/apt/preferences.d"
+cat > "$ROOTFS_PATH/etc/apt/preferences.d/desktop-base" <<'EOF'
+Package: desktop-base
+Pin: origin deb.debian.org
+Pin-Priority: 1001
+EOF
+
 log "apt-get install ($MODE packages)"
 PKGS_LINE="$(printf '%s' "$PKGS" | tr '\n' ' ')"
 if [ "$MODE" = full ]; then APT_OPTS=""; else APT_OPTS="--no-install-recommends"; fi
@@ -121,9 +132,9 @@ install -d "$ROOTFS_PATH/usr/share/applications"
 cat > "$ROOTFS_PATH/usr/share/applications/pika-install-cli.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Install PikaOS v2 (command line)
-Name[pt_BR]=Instalar PikaOS v2 (linha de comando)
-Comment=Install PikaOS v2 to your disk (x86-64-v2), text mode
+Name=Install renardOS (command line)
+Name[pt_BR]=Instalar renardOS (linha de comando)
+Comment=Install renardOS to your disk (x86-64-v2), text mode
 Exec=pkexec /usr/bin/pika-install-cli
 Icon=drive-harddisk
 Terminal=true
@@ -131,12 +142,64 @@ Categories=System;
 Keywords=install;installer;setup;
 EOF
 
+# ---------------------------------------------------------------------------
+# 2c. stage the graphical installer (Calamares) and its launcher
+#
+# Calamares reads /etc/calamares/settings.conf and /etc/calamares/modules/*.conf
+# (the Debian layout). The branding logo is copied from the repo artwork, so
+# the installer carries the same mark as the desktop.
+# ---------------------------------------------------------------------------
+log "staging Calamares (/etc/calamares)"
+install -d "$ROOTFS_PATH/etc/calamares"
+cp -a "$HERE/config/calamares/." "$ROOTFS_PATH/etc/calamares/"
+install -Dm0644 "$ROOT/branding/renardOS.png" \
+    "$ROOTFS_PATH/etc/calamares/branding/renardos/logo.png"
+
+log "staging the installer launcher"
+install -Dm0755 "$ROOT/config/pika-installer"        "$ROOTFS_PATH/usr/bin/pika-installer"
+install -Dm0755 "$ROOT/config/pika-installer-root"   "$ROOTFS_PATH/usr/bin/pika-installer-root"
+install -Dm0755 "$ROOT/config/pika-installer-prompt" "$ROOTFS_PATH/usr/bin/pika-installer-prompt"
+install -Dm0755 "$ROOT/config/pika-cpu-gate"         "$ROOTFS_PATH/usr/bin/pika-cpu-gate"
+install -Dm0755 "$ROOT/config/pika-target-config"    "$ROOTFS_PATH/usr/bin/pika-target-config"
+
+cat > "$ROOTFS_PATH/usr/share/applications/pika-installer.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Install renardOS
+Name[pt_BR]=Instalar renardOS
+Comment=Install renardOS on this computer (x86-64-v2)
+Exec=/usr/bin/pika-installer
+Icon=calamares
+Terminal=false
+Categories=System;
+Keywords=install;installer;setup;
+EOF
+
+# Offer the installer once per live boot. pika-target-config removes this file
+# from the installed system.
+install -d "$ROOTFS_PATH/etc/xdg/autostart"
+cat > "$ROOTFS_PATH/etc/xdg/autostart/pika-installer-prompt.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Install renardOS
+Comment=Offer to install renardOS
+Exec=/usr/bin/pika-installer-prompt
+Icon=calamares
+Terminal=false
+OnlyShowIn=KDE;
+X-KDE-autostart-after=panel
+EOF
+
+# The live user has no password, so polkit must not prompt: allow the sudo
+# group to start the two installers without one. Only these two programs are
+# allowed, not pkexec in general.
 install -d "$ROOTFS_PATH/etc/polkit-1/rules.d"
 cat > "$ROOTFS_PATH/etc/polkit-1/rules.d/49-pika-install.rules" <<'EOF'
 // Let members of the live "sudo" group launch the installer without a prompt.
 polkit.addRule(function(action, subject) {
     if (action.id == "org.freedesktop.policykit.exec" &&
-        action.lookup("program") == "/usr/bin/pika-install-cli" &&
+        (action.lookup("program") == "/usr/bin/pika-installer-root" ||
+         action.lookup("program") == "/usr/bin/pika-install-cli") &&
         subject.isInGroup("sudo")) {
         return polkit.Result.YES;
     }
@@ -154,22 +217,27 @@ EOF
 install -m 0755 "$HERE/config/live-setup.sh" "$ROOTFS_PATH/root/live-setup.sh"
 chroot "$ROOTFS_PATH" /bin/bash /root/live-setup.sh || die "live-setup failed"
 
-# Distribution identity: os-release, about logo, apt behaviour, KDE debloat and
-# the licence notices. Artwork from the repo is staged first.
-install -d "$ROOTFS_PATH/usr/share/pikaos/branding" "$ROOTFS_PATH/usr/share/backgrounds"
-for art in "$ROOT"/branding/*; do
-    [ -f "$art" ] && install -Dm0644 "$art" "$ROOTFS_PATH/usr/share/pikaos/branding/$(basename "$art")"
-done
-# Stable name for the branding script, whatever the artwork is called upstream.
-if [ -f "$ROOTFS_PATH/usr/share/pikaos/branding/pika-logo.png" ]; then
-    cp -f "$ROOTFS_PATH/usr/share/pikaos/branding/pika-logo.png" \
-          "$ROOTFS_PATH/usr/share/pikaos/branding/logo.png"
+# Distribution identity: os-release, logo, apt behaviour, KDE debloat and the
+# licence notices. The renardOS assets (red colour scheme, look-and-feel with
+# the Debian swirl wallpaper, plymouth theme) are staged first; the port script
+# installs them and removes the PikaOS artwork.
+install -d "$ROOTFS_PATH/usr/share/renardos/branding"
+cp -a "$HERE/config/renardos/." "$ROOTFS_PATH/usr/share/renardos/"
+install -Dm0644 "$ROOT/branding/renardOS.png" \
+    "$ROOTFS_PATH/usr/share/renardos/branding/logo.png"
+# The distro wallpaper set. renardos-port.sh turns these into KDE wallpaper
+# packages; they are staged here so the port script has one source directory.
+if [ -d "$ROOT/wallpapers" ]; then
+    cp -a "$ROOT/wallpapers" "$ROOTFS_PATH/usr/share/renardos/wallpapers"
 fi
-for art in "$ROOT"/"custom wallpaper"/*; do
-    [ -f "$art" ] && install -Dm0644 "$art" "$ROOTFS_PATH/usr/share/backgrounds/$(basename "$art")"
-done
-install -Dm0755 "$HERE/config/pikaos-port.sh" "$ROOTFS_PATH/root/pikaos-port.sh"
-chroot "$ROOTFS_PATH" /bin/bash /root/pikaos-port.sh || die "pikaos-port failed"
+install -Dm0755 "$HERE/config/renardos-port.sh" "$ROOTFS_PATH/root/renardos-port.sh"
+chroot "$ROOTFS_PATH" /bin/bash /root/renardos-port.sh || die "renardos-port failed"
+
+# Daily-driver defaults: zram, sysctls, journal cap, SDDM theme and the
+# services a desktop expects on first boot. Copied to the target by the
+# installer, so a fresh install is usable immediately.
+install -Dm0755 "$HERE/config/pika-qol.sh" "$ROOTFS_PATH/root/pika-qol.sh"
+chroot "$ROOTFS_PATH" /bin/bash /root/pika-qol.sh || die "pika-qol failed"
 
 log "resolving kernel + initrd"
 ISO_KERNEL="$(basename "$(ls "$ROOTFS_PATH"/boot/vmlinuz-* | head -1)" | sed 's/^vmlinuz-//')"
@@ -177,7 +245,7 @@ ISO_KERNEL="$(basename "$(ls "$ROOTFS_PATH"/boot/vmlinuz-* | head -1)" | sed 's/
 echo "kernel: $ISO_KERNEL"
 
 umount_all
-rm -rf "$ROOTFS_PATH$REPO_MNT" "$ROOTFS_PATH/root/live.env" "$ROOTFS_PATH/root/live-setup.sh" "$ROOTFS_PATH/root/pikaos-port.sh"
+rm -rf "$ROOTFS_PATH$REPO_MNT" "$ROOTFS_PATH/root/live.env" "$ROOTFS_PATH/root/live-setup.sh" "$ROOTFS_PATH/root/renardos-port.sh" "$ROOTFS_PATH/root/pika-qol.sh"
 
 # ---------------------------------------------------------------------------
 # 3. squashfs

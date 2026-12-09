@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=renardOS
+Description=renardOS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/renardos
+ScriptFile=/usr/share/plymouth/themes/renardos/renardos.script

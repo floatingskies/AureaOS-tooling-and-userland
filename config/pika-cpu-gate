@@ -1,0 +1,33 @@
+#!/bin/bash
+# renardOS :: x86-64-v2 gate for the graphical installer
+#
+# Exits 0 when the CPU can run this build, 1 when it cannot. Calamares runs it
+# as the first step of the exec sequence, before any disk is touched, and
+# aborts the install on a non-zero exit.
+#
+# The live launcher runs the same check before Calamares starts, so the user
+# normally sees a dialog instead of a failed install.
+set -uo pipefail
+
+DETECT="${DETECT:-/usr/bin/pika-cpuidetect}"
+
+if [ ! -x "$DETECT" ]; then
+    echo "pika-cpu-gate: level detector not found at $DETECT; allowing the install" >&2
+    exit 0
+fi
+
+out="$("$DETECT" 2>/dev/null || true)"
+level="$(printf '%s\n' "$out" | sed -n 's/^level=//p')"
+model="$(printf '%s\n' "$out" | sed -n 's/^model=//p')"
+
+case "$level" in
+    v2|v3)
+        exit 0
+        ;;
+esac
+
+echo "pika-cpu-gate: this processor is ${level:-unknown}, below x86-64-v2." >&2
+echo "  Processor: ${model:-unknown}" >&2
+echo "  renardOS needs x86-64-v2 (Nehalem, 2008, or newer)." >&2
+echo "  The command-line installer can still try: sudo pika-install-cli --yes" >&2
+exit 1

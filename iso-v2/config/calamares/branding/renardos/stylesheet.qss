@@ -1,0 +1,21 @@
+/* renardOS :: Calamares stylesheet
+ *
+ * Only the accent colour is changed. Calamares inherits the rest from the Qt
+ * style, so the installer matches the Plasma session it was started from.
+ */
+QPushButton:default {
+    background-color: #c82d2d;
+    color: #ffffff;
+    border: 1px solid #9e2222;
+    border-radius: 4px;
+    padding: 6px 18px;
+}
+
+QPushButton:default:disabled {
+    background-color: #6b6b6b;
+    color: #d0d0d0;
+}
+
+QProgressBar::chunk {
+    background-color: #c82d2d;
+}

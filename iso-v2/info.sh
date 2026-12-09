@@ -1,5 +1,5 @@
 #! /bin/bash
-# Common variables for the PikaOS-v2 live ISO build.
+# Common variables for the renardOS live ISO build.
 #
 # Method adapted from PikaOS images/live-iso-kde (git.pika-os.com):
 #   UEFI-only, mksquashfs zstd-22, xorriso appended GPT EFI partition.
@@ -10,21 +10,21 @@
 HERE="${HERE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 ROOT="${ROOT:-$(cd "$HERE/.." && pwd)}"
 
-export ISO_DISTNAME="PikaOSv2"
+export ISO_DISTNAME="renardOS"
 export ISO_DESKTOP="KDE"
 export ISO_ARCH="amd64"
-export ISO_RELEASE="4.0"
+export ISO_RELEASE="1.0"
 export ISO_PATCH="1"
 ISO_DATE="$(date +%y.%m.%d)"
 export ISO_DATE
-export ISO_LABEL="PKV2 $ISO_DATE $ISO_PATCH"
+export ISO_LABEL="RENARD $ISO_DATE $ISO_PATCH"
 ISO_IMAGE="$ISO_DISTNAME-$ISO_DESKTOP-$ISO_RELEASE-$ISO_ARCH-$(date +%F)-$ISO_PATCH"
 export ISO_IMAGE
 
-export LIVE_HOSTNAME="pikaos"
-export LIVE_USER="pikaos"
+export LIVE_HOSTNAME="renardos"
+export LIVE_USER="renard"
 export LIVE_UID=1001
-export LIVE_GECOS="PikaOS Live User"
+export LIVE_GECOS="renardOS Live User"
 
 export BUILD="$HERE/build"
 export ROOTFS="$BUILD/rootfs"
@@ -68,14 +68,52 @@ amd64-microcode
 export CODEC_PKGS="
 gstreamer1.0-libav gstreamer1.0-plugins-bad
 gstreamer1.0-plugins-ugly gstreamer1.0-plugins-good
+gstreamer1.0-pipewire
 libavcodec-extra
 "
 
+# The desktop, plus what a daily driver needs on first boot. The rule for this
+# list: if a normal user would open it in the first week, it is here.
+#
+#   audio        pipewire + wireplumber (Plasma 6 default), Bluetooth codecs
+#   network      NetworkManager applet, firewall settings
+#   files        Dolphin, Ark, Kate, Okular, Gwenview, Spectacle, KCalc
+#   printing     CUPS, the KDE print manager, Avahi discovery
+#   updates      Discover + PackageKit, firmware updates through fwupd
+#   hardware     power profiles, Intel thermal daemon, screen lock, KScreen
+#   gaming       gamemode, MangoHud, vkBasalt, GOverlay
+#   browser      Firefox ESR (Debian's long-support build)
+#   fonts        Noto + colour emoji, so CJK and emoji render out of the box
+#   comfort      zram swap, earlyoom, xdg-user-dirs, KWallet PAM unlock
+#
 export DESKTOP_PKGS="
-kde-plasma-desktop sddm
-sddm-theme-debian-breeze
+kde-plasma-desktop sddm sddm-theme-debian-breeze desktop-base
 konsole dolphin plasma-nm plasma-pa kde-config-gtk-style
-systemsettings kwin-x11 xserver-xorg xserver-xorg-video-all xserver-xorg-input-all
+systemsettings kwin-x11 kwin-wayland qt6-wayland
+xserver-xorg xserver-xorg-video-all xserver-xorg-input-all
+kde-cli-tools kscreen powerdevil kde-config-screenlocker plasma-firewall
+breeze breeze-gtk-theme
+kio-extras kio-fuse
+kate okular gwenview kde-spectacle kcalc ark khelpcenter kinfocenter
+print-manager kdeconnect
+plasma-discover plasma-discover-backend-flatpak plasma-discover-backend-fwupd
+xdg-desktop-portal xdg-desktop-portal-kde
+pipewire wireplumber pipewire-pulse libspa-0.2-bluetooth
+bluedevil bluez
+firefox-esr
+fonts-noto fonts-noto-color-emoji
+cups system-config-printer avahi-daemon
+fwupd power-profiles-daemon thermald
+xdg-user-dirs libpam-kwallet5
+man-db bash-completion htop nano
+systemd-zram-generator earlyoom
+flatpak
+"
+
+# Gaming tools that are native amd64 in Debian. Steam itself is not in Debian
+# sid, so it is not installed here; Discover can install it from Flathub.
+export GAMING_PKGS="
+gamemode mangohud vkbasalt goverlay
 "
 
 # PikaOS branding, KDE customisations and the PikaOS tool suite, all rebuilt for
@@ -91,31 +129,42 @@ systemsettings kwin-x11 xserver-xorg xserver-xorg-video-all xserver-xorg-input-a
 # standalone v2 debs; they are just not part of the full ISO recipe until their
 # dependency closure is ported to KF6/sid.
 #
-# pika-installer-gtk4 is absent on purpose: iso-v2/inner-build.sh stages the
-# in-tree config/pika-install as /usr/bin/pika-install plus its own launcher and
-# polkit rule, and the GTK4 helper would shadow it.
+# pika-installer-gtk4 is absent on purpose: Calamares is the graphical
+# installer (iso-v2/config/calamares), and a second installer in the menu would
+# only confuse the user. The text-mode installer is staged separately as
+# pika-install-cli.
 export PIKA_PKGS="
 pika-wallpapers sound-theme-pika papirus-colors plymouth-theme-pika
-desktop-base
 pika-kde-desktop pika-kde-settings plasma-supergfxctl kio-admin
 pika-shell-profile-common pika-shell-profile-otter
 pika-welcome pika-first-setup-gtk4
-pika-installer-gtk4
 pikman pikman-update-manager apx popsicle-gtk falcond-gui
 pika-apx-configs pika-sources
 libpam-any libpam-parallel apt-btrfs-snapper
 ananicy-cpp ananicy-rules dmemcg-booster
 "
 
-# Installer + offline tooling. The installed system is produced by rsyncing the
-# live rootfs, so these packages end up both on the ISO and in the target:
-# partitioning (gdisk/parted/dosfstools), GRUB (common + both platforms),
+# Installer + offline tooling. The installed system is produced by unpacking
+# the live squashfs, so these packages end up both on the ISO and in the target.
+#
+# Calamares is the graphical installer. Its Debian package needs kpmcore and
+# Qt6/KF6 (pulled automatically), plus the QML modules listed here: the package
+# only Recommends one of them, and the minimal recipe installs no recommends.
+#
+# The rest is what Calamares drives: partitioning (gdisk/parted/dosfstools),
+# squashfs unpacking (squashfs-tools/rsync), GRUB (common + both platforms),
 # EFI NVRAM (efibootmgr), dual-boot detection (os-prober), polkit (pkexec) and
-# a small GUI helper for the compatibility launcher (zenity).
+# dialogs for the live launcher (kdialog/zenity).
 export INSTALLER_PKGS="
-gdisk parted dosfstools rsync fdisk efibootmgr os-prober
+calamares python3
+qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts
+qml6-module-qtquick-templates qml6-module-qtquick-window
+qml6-module-qtqml-workerscript
+squashfs-tools rsync mtools e2fsprogs
+btrfs-progs xfsprogs cryptsetup cryptsetup-initramfs
+gdisk parted dosfstools fdisk efibootmgr os-prober
 grub-common grub-efi-amd64-bin grub-pc-bin
-pkexec polkitd zenity
+pkexec polkitd zenity kdialog
 "
 
 # Packages for the on-ISO pool (installer may need them without network).

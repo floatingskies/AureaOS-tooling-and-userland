@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "renardOS"
+            }
+        ],
+        "Category": "",
+        "Description": "renardOS desktop defaults: Debian swirl wallpaper, red accents",
+        "Id": "org.renardos.desktop",
+        "License": "MIT",
+        "Name": "renardOS",
+        "Version": "1.0",
+        "Website": "https://github.com/floatingskies/pikaos-v2"
+    }
+}

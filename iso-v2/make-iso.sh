@@ -1,5 +1,5 @@
 #! /bin/bash
-# Host-side driver for the PikaOS-v2 live ISO build.
+# Host-side driver for the renardOS live ISO build.
 #
 #   ./iso-v2/make-iso.sh [minimal|full]
 #

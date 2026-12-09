@@ -1,0 +1,47 @@
+#!/bin/bash
+# renardOS :: graphical installer root helper
+#
+# Started by /usr/bin/pika-installer through pkexec. It resolves the live
+# squashfs (the mount point is only known at run time), writes it into the
+# Calamares unpackfs configuration, and starts Calamares.
+set -euo pipefail
+
+CALAMARES="${CALAMARES:-/usr/bin/calamares}"
+UNPACK_CONF="${UNPACK_CONF:-/etc/calamares/modules/unpackfs.conf}"
+
+# Calamares runs as root. Under a Wayland session root cannot reach the
+# compositor, so force the X11 backend: Plasma always provides Xwayland, and on
+# a plain X11 session xcb is correct too.
+export QT_QPA_PLATFORM=xcb
+
+# Debian live-boot mounts the medium at /run/live/medium; older live-boot and
+# some loaders use the other paths.
+SQ=""
+for candidate in \
+    /run/live/medium/live/filesystem.squashfs \
+    /lib/live/mount/medium/live/filesystem.squashfs \
+    /cdrom/live/filesystem.squashfs
+do
+    if [ -f "$candidate" ]; then
+        SQ="$candidate"
+        break
+    fi
+done
+
+if [ -z "$SQ" ]; then
+    echo "pika-installer: cannot find the live filesystem (filesystem.squashfs)." >&2
+    echo "  Looked in /run/live/medium, /lib/live/mount/medium and /cdrom." >&2
+    exit 1
+fi
+
+cat > "$UNPACK_CONF" <<EOF
+# Written by pika-installer-root at launch time: the live medium path is only
+# known at run time.
+---
+unpack:
+    -   source: "$SQ"
+        sourcefs: "squashfs"
+        destination: ""
+EOF
+
+exec "$CALAMARES" "$@"

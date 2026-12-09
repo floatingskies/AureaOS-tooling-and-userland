@@ -1,5 +1,5 @@
 #! /bin/bash
-# Boot a PikaOS-v2 ISO in QEMU under UEFI (OVMF) and dump the serial console.
+# Boot a renardOS ISO in QEMU under UEFI (OVMF) and dump the serial console.
 #
 #   ./iso-v2/qemu-test.sh [iso] [timeout_seconds]
 #

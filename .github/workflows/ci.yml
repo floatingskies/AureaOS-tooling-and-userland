@@ -159,6 +159,11 @@ jobs:
           grep -q 'target=i386-pc'  config/pika-install || { echo "::error::no BIOS grub path"; exit 1; }
           grep -q 'grub-install' config/pika-install || { echo "::error::grub-install not called"; exit 1; }
           grep -q '/sys/firmware/efi' config/pika-install || { echo "::error::no firmware detection"; exit 1; }
+          # The graphical installer must use GRUB too, for both firmware modes.
+          grep -q 'efiBootLoader: "grub"' iso-v2/config/calamares/modules/bootloader.conf \
+            || { echo "::error::Calamares bootloader is not grub"; exit 1; }
+          grep -q 'installEFIFallback: true' iso-v2/config/calamares/modules/bootloader.conf \
+            || { echo "::error::Calamares does not install the EFI fallback path"; exit 1; }
           # And rEFInd must not creep back in: no line may actually install it.
           # Mentions in comments, in the purge path, or inside a user-facing
           # message string are all fine.
@@ -227,7 +232,8 @@ jobs:
           # (MIRROR -> deb.debian.org, PIKA_V2_REPO_URL -> the Pages repo,
           # REPO_MNT -> the local ISO pool) and cannot be checked statically, so
           # only literal hosts are enforced here; the PikaOS apt checks above
-          grep -rhE '^[[:space:]]*deb ' config/pika-install iso-v2/*.sh iso-v2/config/*.sh \
+          grep -rhE '^[[:space:]]*deb ' config/pika-install config/pika-target-config \
+              iso-v2/*.sh iso-v2/config/*.sh \
             | grep -v 'deb.debian.org' \
             | grep -vE '^[[:space:]]*deb .*[$]\{?[A-Za-z_]' && {
             echo "::error::a sources.list entry points somewhere unexpected"
@@ -382,6 +388,207 @@ jobs:
           echo "fleet=$n chunk=$CHUNK -> $(( (n + CHUNK - 1) / CHUNK )) job(s)"
           [ "$CHUNK" -le 256 ] || { echo "::error::CHUNK=$CHUNK exceeds the 256-job cap"; exit 1; }
 
+  # ---------------------------------------------------------------------
+  # Calamares is the graphical installer. Its configuration is plain YAML, so
+  # a typo is not caught by any compiler: these checks parse every file and
+  # assert the handful of settings the fork depends on.
+  # ---------------------------------------------------------------------
+  calamares-installer:
+    name: Calamares config is valid and v2-correct
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every Calamares YAML file parses
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-yaml
+          python3 - <<'PY'
+          import glob, sys, yaml
+          files = sorted(glob.glob('iso-v2/config/calamares/**/*.conf', recursive=True))
+          files += sorted(glob.glob('iso-v2/config/calamares/**/*.desc', recursive=True))
+          if not files:
+              sys.exit('::error::no Calamares configuration found')
+          for f in files:
+              with open(f) as fh:
+                  try:
+                      yaml.safe_load(fh)
+                  except Exception as e:
+                      sys.exit(f'::error::{f}: {e}')
+              print(f'ok: {f}')
+          PY
+
+      - name: Sequence, branding and the CPU gate
+        run: |
+          set -euo pipefail
+          S=iso-v2/config/calamares/settings.conf
+          for step in welcome locale keyboard partition users summary \
+                      unpackfs machineid fstab localecfg networkcfg hwclock \
+                      displaymanager services-systemd grubcfg bootloader \
+                      initramfs removeuser umount finished; do
+            grep -qE "^[[:space:]]*-[[:space:]]+${step}$" "$S" \
+              || { echo "::error::settings.conf has no '$step' step"; exit 1; }
+          done
+          grep -q 'branding: renardos' "$S" || { echo "::error::wrong branding"; exit 1; }
+          [ -f iso-v2/config/calamares/branding/renardos/branding.desc ] \
+            || { echo "::error::branding.desc missing"; exit 1; }
+          grep -q 'componentName: renardos' iso-v2/config/calamares/branding/renardos/branding.desc \
+            || { echo "::error::branding componentName is not renardos"; exit 1; }
+          grep -q 'productName:         renardOS' iso-v2/config/calamares/branding/renardos/branding.desc \
+            || { echo "::error::Calamares product name is not renardOS"; exit 1; }
+          # Red accent, not the old yellow.
+          grep -q '#c82d2d' iso-v2/config/calamares/branding/renardos/branding.desc \
+            || { echo "::error::Calamares sidebar is not red"; exit 1; }
+
+          # The CPU gate must be the FIRST exec step: before partition, so an
+          # unsupported CPU is refused before any disk is touched.
+          awk '/^- exec:/{f=1;next} /^- show:/{f=0} f' "$S" > /tmp/exec.txt
+          first="$(grep -E '^[[:space:]]*-[[:space:]]+' /tmp/exec.txt | head -1)"
+          case "$first" in
+            *shellprocess@pika-cpu-check*) ;;
+            *) echo "::error::first exec step is '$first', not the CPU gate"; exit 1 ;;
+          esac
+          grep -q 'shellprocess@pika-cpu-check' "$S" || { echo "::error::no CPU gate"; exit 1; }
+          grep -q 'pika-cpu-gate' iso-v2/config/calamares/modules/shellprocess-pika-cpu.conf \
+            || { echo "::error::CPU gate does not call pika-cpu-gate"; exit 1; }
+
+      - name: The target is configured, not just copied
+        run: |
+          set -euo pipefail
+          # unpackfs must read the live squashfs from the live medium.
+          grep -q '/run/live/medium/live/filesystem.squashfs' \
+            iso-v2/config/calamares/modules/unpackfs.conf \
+            || { echo "::error::unpackfs source is not the live squashfs"; exit 1; }
+          # live-boot must be removed from the target before the initramfs is
+          # rebuilt, or the installed system keeps live-boot hooks.
+          grep -q 'live-boot' iso-v2/config/calamares/modules/packages.conf \
+            || { echo "::error::packages.conf does not remove live-boot"; exit 1; }
+          grep -q 'initramfs' iso-v2/config/calamares/settings.conf \
+            || { echo "::error::no initramfs step"; exit 1; }
+          # The live user is removed, so the user page must forbid that name.
+          grep -q 'renard' iso-v2/config/calamares/modules/users.conf \
+            || { echo "::error::users.conf does not forbid the live user name"; exit 1; }
+          grep -q 'username: renard' iso-v2/config/calamares/modules/removeuser.conf \
+            || { echo "::error::removeuser.conf does not name the live user"; exit 1; }
+          # The target config script must exist and be staged.
+          [ -x config/pika-target-config ] \
+            || { echo "::error::config/pika-target-config is missing or not executable"; exit 1; }
+          grep -q 'pika-target-config' iso-v2/inner-build.sh \
+            || { echo "::error::inner-build.sh does not stage pika-target-config"; exit 1; }
+
+  # ---------------------------------------------------------------------
+  # renardOS identity. The distro keeps the PikaOS packages but must not
+  # present PikaOS branding: the name, the logo, the wallpapers and the colours
+  # are renardOS's own, and the wallpapers come from Debian's desktop-base.
+  # ---------------------------------------------------------------------
+  distro-identity:
+    name: renardOS identity, red colours, Debian wallpapers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: os-release, ISO name and live user are renardOS
+        run: |
+          set -euo pipefail
+          grep -q 'DISTRO_NAME="renardOS"' iso-v2/config/renardos-port.sh \
+            || { echo "::error::os-release name is not renardOS"; exit 1; }
+          grep -q 'DISTRO_ID="renardos"' iso-v2/config/renardos-port.sh \
+            || { echo "::error::os-release ID is not renardos"; exit 1; }
+          grep -q 'ISO_DISTNAME="renardOS"' iso-v2/info.sh \
+            || { echo "::error::ISO name is not renardOS"; exit 1; }
+          grep -q 'LIVE_USER="renard"' iso-v2/info.sh \
+            || { echo "::error::live user is not renard"; exit 1; }
+          grep -q 'LIVE_HOSTNAME="renardos"' iso-v2/info.sh \
+            || { echo "::error::live hostname is not renardos"; exit 1; }
+          grep -q 'renardOS Live' iso-v2/data/grub/grub.cfg \
+            || { echo "::error::GRUB menu does not say renardOS"; exit 1; }
+
+      - name: PikaOS branding is removed, the packages stay
+        run: |
+          set -euo pipefail
+          # The port script must delete the PikaOS artwork...
+          for f in pika-logo.png pika-logo.svg; do
+            grep -q "$f" iso-v2/config/renardos-port.sh \
+              || { echo "::error::renardos-port.sh does not remove $f"; exit 1; }
+          done
+          grep -q 'wallpapers/pikaos' iso-v2/config/renardos-port.sh \
+            || { echo "::error::renardos-port.sh does not remove the PikaOS wallpaper"; exit 1; }
+          grep -q 'plymouth/themes/pikaos' iso-v2/config/renardos-port.sh \
+            || { echo "::error::renardos-port.sh does not remove the PikaOS plymouth theme"; exit 1; }
+          # ...while the PikaOS packages stay in the recipe.
+          grep -q 'pika-wallpapers' iso-v2/info.sh \
+            || { echo "::error::the PikaOS packages were dropped from the recipe"; exit 1; }
+          grep -q 'pikman' iso-v2/info.sh \
+            || { echo "::error::pikman was dropped from the recipe"; exit 1; }
+
+      - name: Red colours and the wallpaper set
+        run: |
+          set -euo pipefail
+          [ -f iso-v2/config/renardos/RenardOS.colors ] \
+            || { echo "::error::RenardOS.colors missing"; exit 1; }
+          grep -q 'ColorScheme=RenardOS' iso-v2/config/renardos/RenardOS.colors \
+            || { echo "::error::colour scheme name is wrong"; exit 1; }
+          grep -q '200,45,45' iso-v2/config/renardos/RenardOS.colors \
+            || { echo "::error::colour scheme has no red accent"; exit 1; }
+          if grep -q '61,174,233' iso-v2/config/renardos/RenardOS.colors; then
+            echo "::error::the blue Breeze accent is still in the scheme"
+            exit 1
+          fi
+          grep -q 'AccentColor=200,45,45' iso-v2/config/renardos/kdeglobals \
+            || { echo "::error::kdeglobals accent is not red"; exit 1; }
+          grep -q 'LookAndFeelPackage=org.renardos.desktop' iso-v2/config/renardos/kdeglobals \
+            || { echo "::error::kdeglobals does not use the renardOS look-and-feel"; exit 1; }
+          # The default wallpaper is one of the distro's own images.
+          grep -q 'wallpapers/renardOS-' \
+            iso-v2/config/renardos/look-and-feel/org.renardos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js \
+            || { echo "::error::default wallpaper is not a renardOS wallpaper"; exit 1; }
+          # Debian's desktop-base is installed too, so the swirl themes (with
+          # and without the wordmark) are in the chooser.
+          grep -q 'desktop-base' iso-v2/info.sh \
+            || { echo "::error::desktop-base is not installed"; exit 1; }
+          # The PikaOS desktop-base would replace Debian's and take the
+          # wallpapers with it.
+          awk '/^export PIKA_PKGS=/,/^"$/' iso-v2/info.sh | grep -qx 'desktop-base' \
+            && { echo "::error::the PikaOS desktop-base is still in PIKA_PKGS"; exit 1; } || true
+
+      - name: The wallpaper set is staged and packaged
+        run: |
+          set -euo pipefail
+          [ -d wallpapers ] || { echo "::error::wallpapers/ is missing"; exit 1; }
+          n=$(find wallpapers -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' \) | wc -l)
+          [ "$n" -gt 0 ] || { echo "::error::wallpapers/ has no images"; exit 1; }
+          echo "$n wallpaper image(s)"
+          grep -q 'wallpapers' iso-v2/inner-build.sh \
+            || { echo "::error::inner-build.sh does not stage wallpapers/"; exit 1; }
+          grep -q 'usr/share/wallpapers/renardOS-' iso-v2/config/renardos-port.sh \
+            || { echo "::error::renardos-port.sh does not create wallpaper packages"; exit 1; }
+          grep -q 'backgrounds/renardOS' iso-v2/config/renardos-port.sh \
+            || { echo "::error::renardos-port.sh does not install the plain files"; exit 1; }
+          # The default wallpaper is the Adventure Time day/night pair.
+          layout=iso-v2/config/renardos/look-and-feel/org.renardos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
+          grep -q 'wallpapers/renardOS-adventure-time"' "$layout" \
+            || { echo "::error::default wallpaper is not the Adventure Time day/night pair"; exit 1; }
+          grep -q 'writeConfig("DynamicMode", 1)' "$layout" \
+            || { echo "::error::the default wallpaper does not switch by time of day"; exit 1; }
+          for img in adventure-time-daytime.jpg adventure-time-sunrise.jpg; do
+            [ -f "wallpapers/$img" ] || { echo "::error::wallpapers/$img is missing"; exit 1; }
+          done
+          grep -q 'images_dark' iso-v2/config/renardos-port.sh \
+            || { echo "::error::renardos-port.sh does not build the day/night package"; exit 1; }
+          echo "default wallpaper: Adventure Time (daytime / sunrise)"
+
+      - name: The logo is staged and used
+        run: |
+          set -euo pipefail
+          [ -f branding/renardOS.png ] || { echo "::error::branding/renardOS.png missing"; exit 1; }
+          grep -q 'branding/renardOS.png' iso-v2/inner-build.sh \
+            || { echo "::error::inner-build.sh does not stage the renardOS logo"; exit 1; }
+          grep -q 'renardos-port.sh' iso-v2/inner-build.sh \
+            || { echo "::error::inner-build.sh does not run renardos-port.sh"; exit 1; }
+          [ -f iso-v2/config/renardos/plymouth/renardos.script ] \
+            || { echo "::error::plymouth theme missing"; exit 1; }
+
   installer-paths:
     name: installer handles disk paths with spaces
     runs-on: ubuntu-latest
@@ -412,5 +619,9 @@ jobs:
           # SC2034: variables consumed by the build config. Fail on warning and
           # above. This is the code the v2 image actually ships.
           shellcheck -S warning -e SC1091,SC2317,SC2034,SC2010 \
-            iso-v2/*.sh iso-v2/config/*.sh config/pika-install config/pika-cpuidetect \
+            iso-v2/*.sh iso-v2/config/*.sh \
+            config/pika-install config/pika-cpuidetect \
+            config/pika-installer config/pika-installer-root \
+            config/pika-installer-prompt config/pika-cpu-gate \
+            config/pika-target-config \
             v2/pkg-build.sh v2/ci/repo-index.sh

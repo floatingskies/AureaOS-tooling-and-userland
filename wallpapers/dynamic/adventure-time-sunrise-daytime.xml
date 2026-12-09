@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Time-of-day wallpaper: sunrise in the morning, daytime for the rest of the day. -->
+<background>
+  <starttime>
+    <year>2024</year>
+    <month>1</month>
+    <day>1</day>
+    <hour>6</hour>
+    <minute>0</minute>
+    <second>0</second>
+  </starttime>
+
+  <static>
+    <duration>7200.0</duration>
+    <file>/usr/share/backgrounds/floatfin/adventure-time-sunrise.jpg</file>
+  </static>
+
+  <transition type="overlay">
+    <duration>3600.0</duration>
+    <from>/usr/share/backgrounds/floatfin/adventure-time-sunrise.jpg</from>
+    <to>/usr/share/backgrounds/floatfin/adventure-time-daytime.jpg</to>
+  </transition>
+
+  <static>
+    <duration>72000.0</duration>
+    <file>/usr/share/backgrounds/floatfin/adventure-time-daytime.jpg</file>
+  </static>
+
+  <transition type="overlay">
+    <duration>3600.0</duration>
+    <from>/usr/share/backgrounds/floatfin/adventure-time-daytime.jpg</from>
+    <to>/usr/share/backgrounds/floatfin/adventure-time-sunrise.jpg</to>
+  </transition>
+</background>
