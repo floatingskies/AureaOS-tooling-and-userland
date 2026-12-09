@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: v2-repo-index-${{ github.ref }}
@@ -32,12 +33,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A manual dispatch has no artifacts of its own, and a push-triggered
+      # package run can succeed without uploading any, so resolve the newest run
+      # that actually has debs. Under workflow_call the artifacts are in this
+      # run, and an empty run-id means "this run".
+      - name: Resolve the source run
+        id: src
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          id="$(v2/ci/latest-artifact-run.sh --workflow v2-packages.yml --artifact v2-debs- || true)"
+          echo "run_id=$id" >> "$GITHUB_OUTPUT"
+          echo "collecting debs from run: ${id:-<none>}"
+
       - name: Collect built debs
         uses: actions/download-artifact@v4
         with:
           pattern: v2-debs-*
           merge-multiple: true
           path: v2/repo/pool/main
+          run-id: ${{ steps.src.outputs.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Regenerate Packages / Release / source list
         run: |

@@ -48,6 +48,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   packages: read
 
 concurrency:
@@ -77,6 +78,23 @@ jobs:
           swap-storage: false
           docker-images: false
 
+      # The v2-repo artifact is produced by the "v2 repo index" workflow, not by
+      # this one, so a manual dispatch has to fetch it from the newest run that
+      # has it. Without this the download found nothing and the next step failed
+      # with "no debs in v2/repo/pool/main".
+      - name: Resolve the repo artifact run
+        id: repo
+        # Only a dispatch needs this: under workflow_call the v2-repo artifact
+        # is produced by an earlier job in the same run.
+        if: inputs.use_repo_artifact && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          id="$(v2/ci/latest-artifact-run.sh --workflow repo-index.yml --artifact v2-repo || true)"
+          echo "run_id=$id" >> "$GITHUB_OUTPUT"
+          [ -n "$id" ] || echo "::warning::no successful repo-index run has a v2-repo artifact; falling back to the checkout"
+
       - name: Fetch the v2 repo artifact
         if: inputs.use_repo_artifact
         continue-on-error: true
@@ -84,6 +102,8 @@ jobs:
         with:
           name: v2-repo
           path: v2/repo
+          run-id: ${{ steps.repo.outputs.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Ensure the repo has debs
         run: |

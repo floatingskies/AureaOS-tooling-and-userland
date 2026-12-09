@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -50,10 +51,20 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_run" ]; then
             id="${{ github.event.workflow_run.id }}"
           else
-            id="$(gh run list --repo "$GITHUB_REPOSITORY" \
-                    --workflow v2-packages.yml --status success --limit 1 \
-                    --json databaseId --jq '.[0].databaseId')"
+            id=""
           fi
+          # A successful package run can upload nothing: on a push where every
+          # package was already built and cached, the upload step had no debs to
+          # send. Trusting that run's id handed this job an empty pool and it
+          # failed with "no debs", so fall back to the newest run that does have
+          # a v2-debs-* artifact.
+          if [ -n "$id" ]; then
+            n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" \
+                   --jq '[.artifacts[] | select(.name | startswith("v2-debs-"))] | length')"
+            [ "${n:-0}" -gt 0 ] || id=""
+          fi
+          [ -n "$id" ] || id="$(v2/ci/latest-artifact-run.sh \
+                                  --workflow v2-packages.yml --artifact v2-debs- || true)"
           echo "run_id=$id" >> "$GITHUB_OUTPUT"
           echo "publishing packages from run: ${id:-<none>}"
 

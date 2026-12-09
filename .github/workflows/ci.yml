@@ -624,4 +624,4 @@ jobs:
             config/pika-installer config/pika-installer-root \
             config/pika-installer-prompt config/pika-cpu-gate \
             config/pika-target-config \
-            v2/pkg-build.sh v2/ci/repo-index.sh
+            v2/pkg-build.sh v2/ci/repo-index.sh v2/ci/latest-artifact-run.sh

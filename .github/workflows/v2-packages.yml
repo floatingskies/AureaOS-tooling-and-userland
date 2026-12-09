@@ -228,8 +228,12 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
+      # `inputs.upload` is null on a push, and GitHub's loose comparison makes
+      # `null != false` false, so the old condition skipped this step on every
+      # push: the fleet built 55 debs, published none, and repo-publish then
+      # failed with "no debs". Only an explicit `upload: false` may skip it.
       - name: Upload built debs
-        if: always() && inputs.upload != false
+        if: always() && (github.event_name == 'push' || inputs.upload != false)
         uses: actions/upload-artifact@v4
         with:
           name: v2-debs-chunk-${{ matrix.chunk.index }}

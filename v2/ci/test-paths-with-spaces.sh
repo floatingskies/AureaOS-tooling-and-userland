@@ -137,8 +137,17 @@ for c in /dev/disk/by-id/*; do
 done
 if [ -n "$real_by_id" ]; then
     resolved="$(part_name "$real_by_id" 1 2>&1)"
-    case "${resolved##*/}" in
-        *[0-9]p[0-9]*|*[0-9][0-9]) pass "$real_by_id -> ${resolved##*/}" ;;
+    # The suffix depends on the kernel name: /dev/sda -> /dev/sda1 (one digit),
+    # /dev/nvme0n1 -> /dev/nvme0n1p1 (digit, 'p', digit). The first revision of
+    # this check only accepted the two-digit forms, so a correct /dev/sda1 on a
+    # SATA or virtio disk was reported as a failure -- which is what the CI job
+    # hit on every runner, where the first by-id entry resolves to /dev/sda.
+    resolved_base="${resolved##*/}"
+    disk_base="$(readlink -f "$real_by_id" 2>/dev/null || true)"
+    disk_base="${disk_base##*/}"
+    case "$resolved_base" in
+        "$disk_base") bad "$real_by_id produced '$resolved', which is the whole disk, not a partition" ;;
+        *[0-9]) pass "$real_by_id -> $resolved_base" ;;
         *) bad "$real_by_id produced '$resolved', which does not end in a partition" ;;
     esac
 else
