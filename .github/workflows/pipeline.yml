@@ -28,8 +28,12 @@ on:
         type: boolean
         default: false
 
+# A called workflow may not ask for more than the caller grants, and an
+# unlisted scope is none. The stages below read artifacts from earlier runs
+# (actions: read), so the caller has to grant it or the run fails at startup.
 permissions:
   contents: write
+  actions: read
   packages: write
   pages: write
   id-token: write
@@ -72,6 +76,7 @@ jobs:
     uses: ./.github/workflows/repo-publish.yml
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
 
