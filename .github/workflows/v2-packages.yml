@@ -86,8 +86,11 @@ permissions:
 # Release tags (v2-*) additionally trigger release.yml, which is the automated
 # path from "a commit is worth naming" to "a release exists".
 
+# The group names the calling workflow. A push-triggered run and the pipeline's
+# packages stage used to share one group, so whichever was queued second was
+# cancelled and the pipeline skipped straight to the repo index.
 concurrency:
-  group: v2-packages-${{ github.ref }}
+  group: ${{ github.workflow }}-v2-packages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
