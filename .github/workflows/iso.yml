@@ -91,7 +91,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          id="$(v2/ci/latest-artifact-run.sh --workflow repo-index.yml --artifact v2-repo || true)"
+          id="$(v2/ci/latest-artifact-run.sh --artifact v2-repo || true)"
           echo "run_id=$id" >> "$GITHUB_OUTPUT"
           [ -n "$id" ] || echo "::warning::no successful repo-index run has a v2-repo artifact; falling back to the checkout"
 

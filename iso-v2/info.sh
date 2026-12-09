@@ -155,15 +155,14 @@ virt-manager qemu-system-x86
 # installer (iso-v2/config/calamares), and a second installer in the menu would
 # only confuse the user. The text-mode installer is staged separately as
 # pika-install-cli.
+# Only packages that v2/ci/packages.tsv actually builds are listed here. A
+# name that the fleet does not build is not in the v2 repo, so apt stops the
+# whole install with "Unable to locate package".
 export PIKA_PKGS="
 pika-wallpapers sound-theme-pika papirus-colors plymouth-theme-pika
-pika-kde-desktop pika-kde-settings plasma-supergfxctl kio-admin
-pika-shell-profile-common pika-shell-profile-otter
-pika-welcome pika-first-setup-gtk4
-pikman pikman-update-manager apx popsicle-gtk falcond-gui
-pika-apx-configs pika-sources
-libpam-any libpam-parallel apt-btrfs-snapper
-ananicy-cpp ananicy-rules dmemcg-booster
+pika-kde-desktop pika-kde-settings
+pikman pikman-update-manager apx falcond-gui
+pika-apx-configs pika-sources pika-welcome
 "
 
 # Installer + offline tooling. The installed system is produced by unpacking

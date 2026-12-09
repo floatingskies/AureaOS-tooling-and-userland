@@ -22,7 +22,7 @@ ARTIFACT=""
 LIMIT=20
 
 usage() {
-    echo "usage: $0 --workflow <file> --artifact <name-prefix> [--repo owner/name] [--limit N]" >&2
+    echo "usage: $0 [--workflow <file>] --artifact <name-prefix> [--repo owner/name] [--limit N]" >&2
     exit 2
 }
 
@@ -38,8 +38,14 @@ while [ $# -gt 0 ]; do
 done
 
 [ -n "$REPO" ]     || { echo "no repository; set GITHUB_REPOSITORY or pass --repo" >&2; exit 2; }
-[ -n "$WORKFLOW" ] || { echo "--workflow is required" >&2; exit 2; }
 [ -n "$ARTIFACT" ] || { echo "--artifact is required" >&2; exit 2; }
+
+# --workflow narrows the search to one workflow. Without it, every workflow is
+# searched: the pipeline uploads v2-repo from a job inside its own run, and a
+# manual ISO dispatch that only looked at repo-index.yml runs picked a stale
+# index from before the packages were rebuilt.
+WF_ARGS=()
+[ -n "$WORKFLOW" ] && WF_ARGS=(--workflow "$WORKFLOW")
 
 # The prefix is a plain artifact name (letters, digits, '-' and '_'), so it can
 # be anchored in a basic regex without escaping.
@@ -51,8 +57,8 @@ while IFS= read -r r; do
         printf '%s\n' "$r"
         exit 0
     fi
-done < <(gh run list --repo "$REPO" --workflow "$WORKFLOW" --status success \
+done < <(gh run list --repo "$REPO" ${WF_ARGS[@]+"${WF_ARGS[@]}"} --status success \
            --limit "$LIMIT" --json databaseId --jq '.[].databaseId' || true)
 
-echo "no successful $WORKFLOW run has an artifact starting with '$ARTIFACT'" >&2
+echo "no successful run has an artifact starting with '$ARTIFACT'" >&2
 exit 1
