@@ -1,7 +1,7 @@
-# AureaOS boot splash: the logo on a dark red background, with a red progress
-# bar underneath.
-Window.SetBackgroundTopColor(0.16, 0.03, 0.03);
-Window.SetBackgroundBottomColor(0.05, 0.01, 0.01);
+# AureaOS boot splash: the logo on a dark teal background, with a cyan
+# progress bar underneath.
+Window.SetBackgroundTopColor(0.02, 0.12, 0.13);
+Window.SetBackgroundBottomColor(0.01, 0.04, 0.05);
 
 logo_image = Image("logo.png");
 logo_sprite = Sprite(logo_image);
@@ -14,14 +14,14 @@ bar_x = Window.GetWidth() / 2 - bar_width / 2;
 bar_y = logo_sprite.GetY() + logo_image.GetHeight() + 40;
 
 bar_bg = Rectangle();
-bar_bg.SetColor(0.25, 0.08, 0.08, 1);
+bar_bg.SetColor(0.05, 0.20, 0.22, 1);
 bar_bg.SetX(bar_x);
 bar_bg.SetY(bar_y);
 bar_bg.SetWidth(bar_width);
 bar_bg.SetHeight(bar_height);
 
 bar_fg = Rectangle();
-bar_fg.SetColor(0.78, 0.18, 0.18, 1);
+bar_fg.SetColor(0.01, 0.78, 0.83, 1);
 bar_fg.SetX(bar_x);
 bar_fg.SetY(bar_y);
 bar_fg.SetWidth(0);

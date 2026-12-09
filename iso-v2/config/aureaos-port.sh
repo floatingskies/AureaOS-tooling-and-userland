@@ -11,7 +11,8 @@
 #   * os-release says AureaOS
 #   * the PikaOS logo, wallpapers and plymouth theme are removed from the
 #     image (the packages that shipped them stay installed)
-#   * the desktop uses a red Breeze Dark scheme and an AureaOS look-and-feel
+#   * the desktop uses a Breeze Dark scheme in the logo colours and an AureaOS
+#     look-and-feel
 #   * the default wallpaper is Debian's FuturePrototype theme: the swirl,
 #     without the Debian wordmark. desktop-base supplies every Debian theme,
 #     so the user can pick another one in Desktop Settings.
@@ -45,7 +46,7 @@ VERSION_CODENAME=$DISTRO_CODENAME
 HOME_URL="https://github.com/floatingskies/pikaos-v2"
 SUPPORT_URL="https://github.com/floatingskies/pikaos-v2/issues"
 BUG_REPORT_URL="https://github.com/floatingskies/pikaos-v2/issues"
-ANSI_COLOR="1;31"
+ANSI_COLOR="1;36"
 LOGO=aureaos-logo
 EOF
 # On Debian /usr/lib/os-release already points at /etc/os-release, and ln
@@ -90,7 +91,7 @@ rm -f /usr/share/backgrounds/woof*
 rm -f /etc/pikaos-release
 
 # ---------------------------------------------------------------------------
-# 4. KDE: red colour scheme, AureaOS look-and-feel, Debian wallpaper
+# 4. KDE: logo colour scheme, AureaOS look-and-feel, Debian wallpaper
 # ---------------------------------------------------------------------------
 log "KDE defaults: red accents, Debian swirl wallpaper"
 install -Dm0644 "$ASSETS/AureaOS.colors" /usr/share/color-schemes/AureaOS.colors
@@ -214,9 +215,9 @@ fi
 # ---------------------------------------------------------------------------
 install -d /etc/default/grub.d
 cat > /etc/default/grub.d/99-aureaos.cfg <<'EOF'
-# AureaOS: red highlight in the GRUB menu.
+# AureaOS: the logo cyan highlights the GRUB menu.
 GRUB_COLOR_NORMAL="light-gray/black"
-GRUB_COLOR_HIGHLIGHT="white/red"
+GRUB_COLOR_HIGHLIGHT="white/cyan"
 EOF
 
 # ---------------------------------------------------------------------------

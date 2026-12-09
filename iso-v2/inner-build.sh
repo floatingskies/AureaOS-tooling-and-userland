@@ -218,7 +218,7 @@ install -m 0755 "$HERE/config/live-setup.sh" "$ROOTFS_PATH/root/live-setup.sh"
 chroot "$ROOTFS_PATH" /bin/bash /root/live-setup.sh || die "live-setup failed"
 
 # Distribution identity: os-release, logo, apt behaviour, KDE debloat and the
-# licence notices. The AureaOS assets (red colour scheme, look-and-feel with
+# licence notices. The AureaOS assets (logo colour scheme, look-and-feel with
 # the Debian swirl wallpaper, plymouth theme) are staged first; the port script
 # installs them and removes the PikaOS artwork.
 install -d "$ROOTFS_PATH/usr/share/aureaos/branding"
