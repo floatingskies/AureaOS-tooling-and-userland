@@ -1,32 +1,32 @@
 #! /bin/bash
-# AnubisOS :: live-session customisation and distribution identity.
+# AureaOS :: live-session customisation and distribution identity.
 #
 # Runs inside the chroot right after the package install (see
 # iso-v2/inner-build.sh).
 #
-# AnubisOS keeps the PikaOS packages -- pikman, the themes, the tools -- but
+# AureaOS keeps the PikaOS packages -- pikman, the themes, the tools -- but
 # does not present PikaOS branding. The name, the logo, the wallpapers and the
-# colours are AnubisOS's own:
+# colours are AureaOS's own:
 #
-#   * os-release says AnubisOS
+#   * os-release says AureaOS
 #   * the PikaOS logo, wallpapers and plymouth theme are removed from the
 #     image (the packages that shipped them stay installed)
-#   * the desktop uses a red Breeze Dark scheme and an AnubisOS look-and-feel
+#   * the desktop uses a red Breeze Dark scheme and an AureaOS look-and-feel
 #   * the default wallpaper is Debian's FuturePrototype theme: the swirl,
 #     without the Debian wordmark. desktop-base supplies every Debian theme,
 #     so the user can pick another one in Desktop Settings.
 #
 # Licensing note: the PikaOS packages installed here are upstream works under
 # their own licences (mostly GPL-3.0). Rebranding the derivative does not remove
-# any obligation: /usr/share/doc/anubisos/copyright keeps the upstream notices,
+# any obligation: /usr/share/doc/aureaos/copyright keeps the upstream notices,
 # and the GPL text is installed on the image.
 set -euo pipefail
 
-DISTRO_ID="anubisos"
-DISTRO_NAME="AnubisOS"
-DISTRO_CODENAME="anubis"
+DISTRO_ID="aureaos"
+DISTRO_NAME="AureaOS"
+DISTRO_CODENAME="aurea"
 DISTRO_VERSION="1.0"
-ASSETS="/usr/share/anubisos"
+ASSETS="/usr/share/aureaos"
 
 log() { printf '\033[1;34m==> %s\033[0m\n' "$*"; }
 
@@ -46,7 +46,7 @@ HOME_URL="https://github.com/floatingskies/pikaos-v2"
 SUPPORT_URL="https://github.com/floatingskies/pikaos-v2/issues"
 BUG_REPORT_URL="https://github.com/floatingskies/pikaos-v2/issues"
 ANSI_COLOR="1;31"
-LOGO=anubisos-logo
+LOGO=aureaos-logo
 EOF
 # On Debian /usr/lib/os-release already points at /etc/os-release, and ln
 # refuses when they are the same file -- which aborted the whole script.
@@ -55,23 +55,23 @@ EOF
 # ---------------------------------------------------------------------------
 # 2. logo
 # ---------------------------------------------------------------------------
-log "installing the AnubisOS logo"
+log "installing the AureaOS logo"
 if [ -f "$ASSETS/branding/logo.png" ]; then
-    install -Dm0644 "$ASSETS/branding/logo.png" /usr/share/pixmaps/anubisos-logo.png
+    install -Dm0644 "$ASSETS/branding/logo.png" /usr/share/pixmaps/aureaos-logo.png
     install -Dm0644 "$ASSETS/branding/logo.png" \
-        /usr/share/icons/hicolor/256x256/apps/anubisos-logo.png
+        /usr/share/icons/hicolor/256x256/apps/aureaos-logo.png
 fi
 
 # KDE's About/system-info reads the distributor logo from kcm_aboutrc.
 mkdir -p /etc/xdg/kcm
 cat > /etc/xdg/kcm/kcm_aboutrc <<'KCMEOF'
 [About]
-distributorLogo=/usr/share/pixmaps/anubisos-logo.png
+distributorLogo=/usr/share/pixmaps/aureaos-logo.png
 KCMEOF
 for f in /etc/kdeglobals /etc/xdg/kdeglobals; do
     [ -f "$f" ] || continue
     if grep -q '^\[KDE\]' "$f"; then
-        sed -i '/^\[KDE\]/a distributorLogo=/usr/share/pixmaps/anubisos-logo.png' "$f"
+        sed -i '/^\[KDE\]/a distributorLogo=/usr/share/pixmaps/aureaos-logo.png' "$f"
     fi
 done
 
@@ -90,90 +90,92 @@ rm -f /usr/share/backgrounds/woof*
 rm -f /etc/pikaos-release
 
 # ---------------------------------------------------------------------------
-# 4. KDE: red colour scheme, AnubisOS look-and-feel, Debian wallpaper
+# 4. KDE: red colour scheme, AureaOS look-and-feel, Debian wallpaper
 # ---------------------------------------------------------------------------
 log "KDE defaults: red accents, Debian swirl wallpaper"
-install -Dm0644 "$ASSETS/AnubisOS.colors" /usr/share/color-schemes/AnubisOS.colors
+install -Dm0644 "$ASSETS/AureaOS.colors" /usr/share/color-schemes/AureaOS.colors
 install -d /usr/share/plasma/look-and-feel
-rm -rf /usr/share/plasma/look-and-feel/org.anubisos.desktop
-cp -a "$ASSETS/look-and-feel/org.anubisos.desktop" /usr/share/plasma/look-and-feel/
+rm -rf /usr/share/plasma/look-and-feel/org.aureaos.desktop
+cp -a "$ASSETS/look-and-feel/org.aureaos.desktop" /usr/share/plasma/look-and-feel/
 install -Dm0644 "$ASSETS/kdeglobals" /etc/xdg/kdeglobals
 
 # ---------------------------------------------------------------------------
-# 4b. AnubisOS wallpapers
+# 4b. AureaOS wallpapers
 #
 # The images in the repo's wallpapers/ folder are installed twice:
 #
-#   /usr/share/backgrounds/AnubisOS/   plain files, plus the day/night XMLs
+#   /usr/share/backgrounds/AureaOS/   plain files, plus the day/night XMLs
 #                                      with their paths rewritten
-#   /usr/share/wallpapers/AnubisOS-*   one KDE wallpaper package per image, so
+#   /usr/share/wallpapers/AureaOS-*   one KDE wallpaper package per image, so
 #                                      each one is selectable in Desktop
 #                                      Settings
 #
 # Debian's desktop-base themes stay installed and selectable next to them.
 # ---------------------------------------------------------------------------
-WALLPAPERS="/usr/share/anubisos/wallpapers"
+WALLPAPERS="/usr/share/aureaos/wallpapers"
 if [ -d "$WALLPAPERS" ]; then
-    log "installing the AnubisOS wallpapers"
-    install -d /usr/share/backgrounds/AnubisOS
-    for img in "$WALLPAPERS"/*.jpg "$WALLPAPERS"/*.jpeg "$WALLPAPERS"/*.webp; do
+    log "installing the AureaOS wallpapers"
+    install -d /usr/share/backgrounds/AureaOS
+    for img in "$WALLPAPERS"/*.jpg "$WALLPAPERS"/*.jpeg "$WALLPAPERS"/*.webp \
+               "$WALLPAPERS"/*.png; do
         [ -f "$img" ] || continue
-        install -m0644 "$img" "/usr/share/backgrounds/AnubisOS/$(basename "$img")"
+        install -m0644 "$img" "/usr/share/backgrounds/AureaOS/$(basename "$img")"
     done
 
     # Day/night pairs. The XMLs name /usr/share/backgrounds/floatfin, which is
     # not where the images live here, so rewrite the paths.
     if [ -d "$WALLPAPERS/dynamic" ]; then
-        install -d /usr/share/backgrounds/AnubisOS/dynamic
+        install -d /usr/share/backgrounds/AureaOS/dynamic
         for xml in "$WALLPAPERS"/dynamic/*.xml; do
             [ -f "$xml" ] || continue
-            sed 's#/usr/share/backgrounds/floatfin/#/usr/share/backgrounds/AnubisOS/#g' \
-                "$xml" > "/usr/share/backgrounds/AnubisOS/dynamic/$(basename "$xml")"
+            sed 's#/usr/share/backgrounds/floatfin/#/usr/share/backgrounds/AureaOS/#g' \
+                "$xml" > "/usr/share/backgrounds/AureaOS/dynamic/$(basename "$xml")"
         done
     fi
 
     # One KDE wallpaper package per image, in the same layout Debian's
     # desktop-base uses (metadata.json + contents/images).
-    for img in /usr/share/backgrounds/AnubisOS/*.jpg \
-               /usr/share/backgrounds/AnubisOS/*.jpeg \
-               /usr/share/backgrounds/AnubisOS/*.webp; do
+    for img in /usr/share/backgrounds/AureaOS/*.jpg \
+               /usr/share/backgrounds/AureaOS/*.jpeg \
+               /usr/share/backgrounds/AureaOS/*.webp \
+               /usr/share/backgrounds/AureaOS/*.png; do
         [ -f "$img" ] || continue
         base="$(basename "$img")"
         stem="${base%.*}"
         slug="$(printf '%s' "$stem" | tr '[:upper:] ' '[:lower:]-')"
         name="$(printf '%s' "$stem" | tr '-' ' ')"
-        pkg="/usr/share/wallpapers/AnubisOS-$slug"
+        pkg="/usr/share/wallpapers/AureaOS-$slug"
         install -d "$pkg/contents/images"
         install -m0644 "$img" "$pkg/contents/images/$base"
         cat > "$pkg/metadata.json" <<JSON
 {
     "KPlugin": {
-        "Id": "AnubisOS-$slug",
-        "Name": "AnubisOS: $name",
+        "Id": "AureaOS-$slug",
+        "Name": "AureaOS: $name",
         "License": "unknown"
     }
 }
 JSON
     done
 
-    # Day/night pair, and the default wallpaper. The daytime image is the
-    # light one, the sunrise image is the dark one. Plasma 6.4 and later
+    # Day/night pair, and the default wallpaper. The late-morning image is the
+    # light one, the evening image is the dark one. Plasma 6.4 and later
     # switch between them by time of day. Both folders must hold the same
     # file name.
-    day=/usr/share/backgrounds/AnubisOS/adventure-time-daytime.jpg
-    night=/usr/share/backgrounds/AnubisOS/adventure-time-sunrise.jpg
+    day=/usr/share/backgrounds/AureaOS/late-morning.png
+    night=/usr/share/backgrounds/AureaOS/evening.png
     if [ -f "$day" ] && [ -f "$night" ]; then
-        pkg=/usr/share/wallpapers/AnubisOS-adventure-time
+        pkg=/usr/share/wallpapers/AureaOS-late-morning
         install -d "$pkg/contents/images" "$pkg/contents/images_dark"
-        install -m0644 "$day" "$pkg/contents/images/adventure-time.jpg"
-        install -m0644 "$night" "$pkg/contents/images_dark/adventure-time.jpg"
+        install -m0644 "$day" "$pkg/contents/images/late-morning.png"
+        install -m0644 "$night" "$pkg/contents/images_dark/late-morning.png"
         cat > "$pkg/metadata.json" <<'JSON'
 {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
-        "Id": "AnubisOS-adventure-time",
-        "Name": "AnubisOS: Adventure Time",
-        "Description": "Adventure Time daytime by day, sunrise at night",
+        "Id": "AureaOS-late-morning",
+        "Name": "AureaOS: Late Morning",
+        "Description": "Late morning by day, evening at night",
         "Version": "1.0",
         "ServiceTypes": ["Plasma/Wallpaper"]
     },
@@ -187,19 +189,19 @@ fi
 # 5. plymouth theme
 # ---------------------------------------------------------------------------
 if [ -d /usr/share/plymouth ]; then
-    log "installing the AnubisOS plymouth theme"
-    install -d /usr/share/plymouth/themes/anubisos
-    install -m0644 "$ASSETS/plymouth/anubisos.plymouth" /usr/share/plymouth/themes/anubisos/
-    install -m0644 "$ASSETS/plymouth/anubisos.script" /usr/share/plymouth/themes/anubisos/
-    if [ -f /usr/share/pixmaps/anubisos-logo.png ]; then
-        install -m0644 /usr/share/pixmaps/anubisos-logo.png \
-            /usr/share/plymouth/themes/anubisos/logo.png
+    log "installing the AureaOS plymouth theme"
+    install -d /usr/share/plymouth/themes/aureaos
+    install -m0644 "$ASSETS/plymouth/aureaos.plymouth" /usr/share/plymouth/themes/aureaos/
+    install -m0644 "$ASSETS/plymouth/aureaos.script" /usr/share/plymouth/themes/aureaos/
+    if [ -f /usr/share/pixmaps/aureaos-logo.png ]; then
+        install -m0644 /usr/share/pixmaps/aureaos-logo.png \
+            /usr/share/plymouth/themes/aureaos/logo.png
     fi
     install -d /etc/plymouth
     if [ -f /etc/plymouth/plymouthd.conf ]; then
-        sed -i 's/^Theme=.*/Theme=anubisos/' /etc/plymouth/plymouthd.conf
+        sed -i 's/^Theme=.*/Theme=aureaos/' /etc/plymouth/plymouthd.conf
     else
-        printf 'Theme=anubisos\n' > /etc/plymouth/plymouthd.conf
+        printf 'Theme=aureaos\n' > /etc/plymouth/plymouthd.conf
     fi
     command -v update-plymouth >/dev/null 2>&1 && update-plymouth --text-only 2>/dev/null || true
 fi
@@ -211,8 +213,8 @@ fi
 # defaults Calamares writes.
 # ---------------------------------------------------------------------------
 install -d /etc/default/grub.d
-cat > /etc/default/grub.d/99-anubisos.cfg <<'EOF'
-# AnubisOS: red highlight in the GRUB menu.
+cat > /etc/default/grub.d/99-aureaos.cfg <<'EOF'
+# AureaOS: red highlight in the GRUB menu.
 GRUB_COLOR_NORMAL="light-gray/black"
 GRUB_COLOR_HIGHLIGHT="white/red"
 EOF
@@ -227,8 +229,8 @@ EOF
 # ---------------------------------------------------------------------------
 log "apt configuration"
 install -d /etc/apt/apt.conf.d
-cat > /etc/apt/apt.conf.d/99-anubisos <<'EOF'
-// AnubisOS live session.
+cat > /etc/apt/apt.conf.d/99-aureaos <<'EOF'
+// AureaOS live session.
 APT::Install-Recommends "true";
 APT::Install-Suggests "false";
 APT::Get::Assume-Yes "true";
@@ -278,12 +280,12 @@ apt-get autoremove -y >/dev/null 2>&1 || true
 # 9. licence notices
 # ---------------------------------------------------------------------------
 log "licence notices"
-install -d /usr/share/doc/anubisos
-cat > /usr/share/doc/anubisos/copyright <<'EOF'
-AnubisOS
+install -d /usr/share/doc/aureaos
+cat > /usr/share/doc/aureaos/copyright <<'EOF'
+AureaOS
 ========
 
-AnubisOS is a community distribution built on Debian sid. It ships packages
+AureaOS is a community distribution built on Debian sid. It ships packages
 rebuilt from git.pika-os.com under their original names and licences; renaming
 the distribution does not change those licences or remove any obligation.
 
@@ -314,14 +316,14 @@ papirus-colors
   Copyright: 2021 Alexey Varfolomeev; debian/* 2022 Erich Eickmeyer
   License: GPL-3
 
-AnubisOS artwork
+AureaOS artwork
 ----------------
-The logo and the colour scheme under /usr/share/anubisos are AnubisOS's own
+The logo and the colour scheme under /usr/share/aureaos are AureaOS's own
 and are covered by this project's licence.
 
-The wallpapers in /usr/share/backgrounds/AnubisOS and the matching KDE
+The wallpapers in /usr/share/backgrounds/AureaOS and the matching KDE
 wallpaper packages were supplied by the distributor. Their licence is not
 recorded here; check with the distributor before redistributing them.
 EOF
 
-log "AnubisOS customisation done"
+log "AureaOS customisation done"

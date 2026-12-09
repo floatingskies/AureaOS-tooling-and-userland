@@ -1,4 +1,4 @@
-# AnubisOS boot splash: the logo on a dark red background, with a red progress
+# AureaOS boot splash: the logo on a dark red background, with a red progress
 # bar underneath.
 Window.SetBackgroundTopColor(0.16, 0.03, 0.03);
 Window.SetBackgroundBottomColor(0.05, 0.01, 0.01);

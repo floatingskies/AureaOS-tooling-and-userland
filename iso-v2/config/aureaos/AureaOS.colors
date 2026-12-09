@@ -140,8 +140,8 @@ ForegroundPositive=39,174,96
 ForegroundVisited=155,89,182
 
 [General]
-ColorScheme=AnubisOS
-Name=AnubisOS Dark
+ColorScheme=AureaOS
+Name=AureaOS Dark
 shadeSortColumn=true
 
 [KDE]

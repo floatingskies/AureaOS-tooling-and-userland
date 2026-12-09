@@ -1,5 +1,5 @@
 #!/bin/bash
-# AnubisOS :: daily-driver defaults
+# AureaOS :: daily-driver defaults
 #
 # Runs inside the live rootfs chroot (see iso-v2/inner-build.sh). Everything
 # written here is copied to the installed system by the installer, so a fresh
@@ -31,8 +31,8 @@ EOF
 # out early, in small units. max_map_count is what Proton games need.
 # ---------------------------------------------------------------------------
 log "sysctl defaults"
-cat > /etc/sysctl.d/99-anubisos.conf <<'EOF'
-# AnubisOS desktop defaults.
+cat > /etc/sysctl.d/99-aureaos.conf <<'EOF'
+# AureaOS desktop defaults.
 vm.swappiness = 100
 vm.page-cluster = 0
 vm.max_map_count = 2147483642
@@ -46,7 +46,7 @@ EOF
 # ---------------------------------------------------------------------------
 log "journal size limit"
 mkdir -p /etc/systemd/journald.conf.d
-cat > /etc/systemd/journald.conf.d/00-anubisos.conf <<'EOF'
+cat > /etc/systemd/journald.conf.d/00-aureaos.conf <<'EOF'
 [Journal]
 SystemMaxUse=200M
 EOF
@@ -59,7 +59,7 @@ EOF
 # ---------------------------------------------------------------------------
 log "SDDM theme"
 mkdir -p /etc/sddm.conf.d
-cat > /etc/sddm.conf.d/00-anubisos.conf <<'EOF'
+cat > /etc/sddm.conf.d/00-aureaos.conf <<'EOF'
 [Theme]
 Current=breeze
 

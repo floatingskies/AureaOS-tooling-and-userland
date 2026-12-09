@@ -1,4 +1,4 @@
-/* AnubisOS :: Calamares stylesheet
+/* AureaOS :: Calamares stylesheet
  *
  * Only the accent colour is changed. Calamares inherits the rest from the Qt
  * style, so the installer matches the Plasma session it was started from.

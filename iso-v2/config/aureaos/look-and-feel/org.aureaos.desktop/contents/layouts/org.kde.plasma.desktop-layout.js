@@ -1,13 +1,13 @@
-// AnubisOS :: default Plasma desktop layout
+// AureaOS :: default Plasma desktop layout
 //
-// The default wallpaper is the Adventure Time day/night pair, installed by
-// anubisos-port.sh as /usr/share/wallpapers/AnubisOS-adventure-time:
+// The default wallpaper is the late-morning / evening pair, installed by
+// aureaos-port.sh as /usr/share/wallpapers/AureaOS-late-morning:
 //
-//   contents/images/       adventure-time-daytime.jpg   (light)
-//   contents/images_dark/  adventure-time-sunrise.jpg   (dark)
+//   contents/images/       late-morning.png   (light)
+//   contents/images_dark/  late-morning.png   (the evening image, dark)
 //
-// DynamicMode 1 is DynamicMode::DayNight, so Plasma shows the daytime image
-// by day and the sunrise image at night.
+// DynamicMode 1 is DynamicMode::DayNight, so Plasma shows the late-morning
+// image by day and the evening image at night.
 //
 // Every other image in the repo's wallpapers/ folder is installed as its own
 // wallpaper package, and Debian's desktop-base themes are installed too, so
@@ -18,6 +18,6 @@ var desktopsArray = desktopsForActivity(currentActivity());
 for (var j = 0; j < desktopsArray.length; j++) {
     desktopsArray[j].wallpaperPlugin = 'org.kde.image';
     desktopsArray[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/AnubisOS-adventure-time");
+    desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/AureaOS-late-morning");
     desktopsArray[j].writeConfig("DynamicMode", 1);
 }

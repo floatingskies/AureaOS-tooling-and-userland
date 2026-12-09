@@ -1,5 +1,5 @@
 #!/bin/bash
-# AnubisOS :: x86-64-v2 gate for the graphical installer
+# AureaOS :: x86-64-v2 gate for the graphical installer
 #
 # Exits 0 when the CPU can run this build, 1 when it cannot. Calamares runs it
 # as the first step of the exec sequence, before any disk is touched, and
@@ -28,6 +28,6 @@ esac
 
 echo "pika-cpu-gate: this processor is ${level:-unknown}, below x86-64-v2." >&2
 echo "  Processor: ${model:-unknown}" >&2
-echo "  AnubisOS needs x86-64-v2 (Nehalem, 2008, or newer)." >&2
+echo "  AureaOS needs x86-64-v2 (Nehalem, 2008, or newer)." >&2
 echo "  The command-line installer can still try: sudo pika-install-cli --yes" >&2
 exit 1

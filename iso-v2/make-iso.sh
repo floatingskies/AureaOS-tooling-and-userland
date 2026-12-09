@@ -1,5 +1,5 @@
 #! /bin/bash
-# Host-side driver for the AnubisOS live ISO build.
+# Host-side driver for the AureaOS live ISO build.
 #
 #   ./iso-v2/make-iso.sh [minimal|full]
 #

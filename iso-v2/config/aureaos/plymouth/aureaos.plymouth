@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=AureaOS
+Description=AureaOS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/aureaos
+ScriptFile=/usr/share/plymouth/themes/aureaos/aureaos.script
