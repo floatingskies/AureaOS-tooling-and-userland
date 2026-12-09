@@ -109,8 +109,10 @@ jobs:
         with:
           path: repo
 
-      # deploy-pages looks the artifact up by name and failed with "No
-      # artifacts named github-pages" when the upload had not registered yet.
+      # deploy-pages reads the artifact list from the artifact service, which
+      # lagged behind the upload and reported "Found 0 artifact(s)" one second
+      # after a successful upload. Wait for the REST API to show the artifact,
+      # then give the artifact service a moment to catch up.
       - name: Wait for the Pages artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -120,7 +122,8 @@ jobs:
             n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
                    --jq '[.artifacts[] | select(.name == "github-pages")] | length') "
             if [ "${n:-0}" -gt 0 ]; then
-              echo "github-pages artifact is visible"
+              echo "github-pages artifact is visible; letting the artifact service catch up"
+              sleep 30
               exit 0
             fi
             sleep 5
