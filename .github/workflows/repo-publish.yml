@@ -99,6 +99,32 @@ jobs:
           # The file:// source list is only meaningful for the live build.
           rm -f repo/pikaos-v2.list
           touch repo/.nojekyll
+
+          # Without an index.html the site root answers "page not found".
+          site="https://$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]').github.io/$(printf '%s' "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')"
+          cat > repo/index.html <<HTML
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>AureaOS package repository</title>
+          <style>
+            body { font-family: system-ui, sans-serif; background: #14181a; color: #f2f2f2;
+                   max-width: 40rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.6; }
+            a { color: #02c6d4; }
+            code { background: #1f2629; padding: .15rem .35rem; border-radius: 4px; }
+          </style>
+          </head>
+          <body>
+          <h1>AureaOS</h1>
+          <p>The AureaOS package repository, built for x86-64-v2 systems.</p>
+          <p>Add it to apt with:</p>
+          <pre><code>deb [trusted=yes] $site ./</code></pre>
+          <p><a href="Packages">Packages</a> &middot; <a href="Release">Release</a></p>
+          </body>
+          </html>
+          HTML
           echo "--- repository contents ---"
           ls -la repo
           echo "--- packages ---"
