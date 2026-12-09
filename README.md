@@ -97,8 +97,8 @@ identity and removes the PikaOS artwork from the image:
 |---|---|
 | name | `AureaOS` (`ID=aureaos`, `ID_LIKE=debian`) |
 | logo | `branding/AureaOS.png`, installed as `aureaos-logo` |
-| accent colour | red `#c82d2d` (`200,45,45`) |
-| colour scheme | `AureaOS.colors`, a Breeze Dark scheme with a red accent |
+| accent colour | logo cyan `#02c6d4` (`2,198,212`) |
+| colour scheme | `AureaOS.colors`, a Breeze Dark scheme with the logo cyan and pale yellow |
 | look-and-feel | `org.aureaos.desktop` |
 | wallpaper | late morning by day, evening at night; every image in `wallpapers/` is selectable |
 | plymouth | `aureaos` theme: logo on a dark red background |
@@ -147,7 +147,7 @@ Configuration lives in `iso-v2/config/calamares/` and is installed to
 | `modules/bootloader.conf` | **GRUB** for UEFI and BIOS, EFI fallback path |
 | `modules/packages.conf` | removes `live-boot` from the target |
 | `modules/unpackfs.conf` | the live squashfs (path rewritten at launch) |
-| `branding/aureaos/` | product name, logo, red colours |
+| `branding/aureaos/` | product name, logo, logo colours |
 
 Two custom steps run outside the stock modules:
 
@@ -250,7 +250,7 @@ full ISO build, since the rootfs alone exceeds a runner's ephemeral disk:
 * every Calamares YAML file parses, the page sequence is complete, and the CPU
   gate is the first exec step
 * the Calamares target step removes `live-boot` and rewrites apt sources
-* the identity is AureaOS, the colours are red, every image in `wallpapers/`
+* the identity is AureaOS, the colours come from the logo, every image in `wallpapers/`
   becomes a KDE wallpaper package, and the PikaOS artwork is removed while the
   packages stay
 * no reference to the PikaOS upstream apt repo
@@ -282,7 +282,7 @@ branding/
 wallpapers/               the distro wallpaper set (installed as KDE packages)
 iso-v2/                   the v2 live ISO build (GRUB2 + Debian live-boot)
   config/calamares/       Calamares settings, modules and AureaOS branding
-  config/aureaos/        red colour scheme, look-and-feel, plymouth theme
+  config/aureaos/        logo colour scheme, look-and-feel, plymouth theme
   config/aureaos-port.sh os-release, logo, wallpaper, PikaOS artwork removal
   config/pika-qol.sh      daily-driver defaults (zram, services, sysctls)
 v2/                       x86-64-v2 package fleet, build cache and apt index

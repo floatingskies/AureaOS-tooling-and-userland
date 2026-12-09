@@ -3,8 +3,8 @@
 # The logo is staged at build time from branding/AureaOS.png (see
 # iso-v2/inner-build.sh), so this file only names it.
 #
-# The colours are red: the sidebar is near-black with a red current step, and
-# stylesheet.qss makes the default button red.
+# The colours come from the AureaOS logo: the sidebar is a near-black teal
+# with a cyan current step, and stylesheet.qss makes the default button cyan.
 ---
 componentName: aureaos
 
@@ -37,7 +37,7 @@ images:
     productWelcome:      "logo.png"
 
 style:
-    SidebarBackground:        "#1a0d0d"
+    SidebarBackground:        "#0d1416"
     SidebarText:              "#ffffff"
-    SidebarTextCurrent:       "#ffffff"
-    SidebarBackgroundCurrent: "#c82d2d"
+    SidebarTextCurrent:       "#1c1a17"
+    SidebarBackgroundCurrent: "#02c6d4"

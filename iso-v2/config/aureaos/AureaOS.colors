@@ -6,6 +6,16 @@
 # SPDX-FileCopyrightText: David Redondo <kde@david-redondo.de>
 # SPDX-FileCopyrightText: Thomas Duckworth <tduck973564@gmail.com>
 # SPDX-License-Identifier: LGPL-2.0-or-later
+#
+# AureaOS: Breeze Dark with the colours of the AureaOS logo.
+#
+#   accent   cyan         #02c6d4   2,198,212
+#   second   pale yellow  #fff48a   255,244,138
+#   ink      near-black   #1c1a17   28,26,23
+#
+# The cyan is the focus ring, the active text and the selection background.
+# The pale yellow is the link colour. Text on the cyan selection is the logo's
+# near-black, because white on cyan is too low in contrast to read.
 
 [ColorEffects:Disabled]
 Color=56,56,56
@@ -30,114 +40,114 @@ IntensityEffect=0
 [Colors:Button]
 BackgroundAlternate=30,87,116
 BackgroundNormal=41,44,48
-DecorationFocus=200,45,45
-DecorationHover=200,45,45
-ForegroundActive=200,45,45
+DecorationFocus=2,198,212
+DecorationHover=2,198,212
+ForegroundActive=2,198,212
 ForegroundInactive=161,169,177
-ForegroundLink=230,90,90
+ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
 ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
+ForegroundVisited=200,190,110
 
 [Colors:Complementary]
 BackgroundAlternate=30,87,116
 BackgroundNormal=32,35,38
-DecorationFocus=200,45,45
-DecorationHover=200,45,45
-ForegroundActive=200,45,45
+DecorationFocus=2,198,212
+DecorationHover=2,198,212
+ForegroundActive=2,198,212
 ForegroundInactive=161,169,177
-ForegroundLink=230,90,90
+ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
 ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
+ForegroundVisited=200,190,110
 
 [Colors:Header]
 BackgroundAlternate=32,35,38
 BackgroundNormal=41,44,48
-DecorationFocus=200,45,45
-DecorationHover=200,45,45
-ForegroundActive=200,45,45
+DecorationFocus=2,198,212
+DecorationHover=2,198,212
+ForegroundActive=2,198,212
 ForegroundInactive=161,169,177
-ForegroundLink=230,90,90
+ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
 ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
+ForegroundVisited=200,190,110
 
 [Colors:Header][Inactive]
 BackgroundAlternate=41,44,48
 BackgroundNormal=32,35,38
-DecorationFocus=200,45,45
-DecorationHover=200,45,45
-ForegroundActive=200,45,45
+DecorationFocus=2,198,212
+DecorationHover=2,198,212
+ForegroundActive=2,198,212
 ForegroundInactive=161,169,177
-ForegroundLink=230,90,90
+ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
 ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
+ForegroundVisited=200,190,110
 
 [Colors:Selection]
-BackgroundAlternate=30,87,116
-BackgroundNormal=200,45,45
-DecorationFocus=200,45,45
-DecorationHover=200,45,45
-ForegroundActive=252,252,252
-ForegroundInactive=161,169,177
-ForegroundLink=253,188,75
-ForegroundNegative=176,55,69
-ForegroundNeutral=198,92,0
-ForegroundNormal=252,252,252
-ForegroundPositive=23,104,57
-ForegroundVisited=155,89,182
+BackgroundAlternate=0,150,160
+BackgroundNormal=2,198,212
+DecorationFocus=2,198,212
+DecorationHover=2,198,212
+ForegroundActive=28,26,23
+ForegroundInactive=60,60,55
+ForegroundLink=90,70,0
+ForegroundNegative=120,20,30
+ForegroundNeutral=110,60,0
+ForegroundNormal=28,26,23
+ForegroundPositive=20,80,40
+ForegroundVisited=70,60,0
 
 [Colors:Tooltip]
 BackgroundAlternate=32,35,38
 BackgroundNormal=41,44,48
-DecorationFocus=200,45,45
-DecorationHover=200,45,45
-ForegroundActive=200,45,45
+DecorationFocus=2,198,212
+DecorationHover=2,198,212
+ForegroundActive=2,198,212
 ForegroundInactive=161,169,177
-ForegroundLink=230,90,90
+ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
 ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
+ForegroundVisited=200,190,110
 
 [Colors:View]
 BackgroundAlternate=29,31,34
 BackgroundNormal=20,22,24
-DecorationFocus=200,45,45
-DecorationHover=200,45,45
-ForegroundActive=200,45,45
+DecorationFocus=2,198,212
+DecorationHover=2,198,212
+ForegroundActive=2,198,212
 ForegroundInactive=161,169,177
-ForegroundLink=230,90,90
+ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
 ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
+ForegroundVisited=200,190,110
 
 [Colors:Window]
 BackgroundAlternate=41,44,48
 BackgroundNormal=32,35,38
-DecorationFocus=200,45,45
-DecorationHover=200,45,45
-ForegroundActive=200,45,45
+DecorationFocus=2,198,212
+DecorationHover=2,198,212
+ForegroundActive=2,198,212
 ForegroundInactive=161,169,177
-ForegroundLink=230,90,90
+ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
 ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
+ForegroundVisited=200,190,110
 
 [General]
 ColorScheme=AureaOS
@@ -148,9 +158,9 @@ shadeSortColumn=true
 contrast=4
 
 [WM]
-activeBackground=39,44,49
+activeBackground=30,40,44
 activeBlend=252,252,252
 activeForeground=252,252,252
-inactiveBackground=32,36,40
+inactiveBackground=26,32,36
 inactiveBlend=161,169,177
 inactiveForeground=161,169,177

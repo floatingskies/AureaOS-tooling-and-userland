@@ -1,14 +1,15 @@
 # AureaOS :: system-wide KDE defaults
 #
 # ColorScheme points at /usr/share/color-schemes/AureaOS.colors, a Breeze Dark
-# scheme with the accent changed to red. AccentColor is the Plasma 6 accent
-# override, so selections, focus rings and sliders are red everywhere.
+# scheme with the colours of the AureaOS logo: cyan accent, pale yellow links.
+# AccentColor is the Plasma 6 accent override, so selections, focus rings and
+# sliders are cyan everywhere.
 #
 # LookAndFeelPackage is AureaOS's own package: it sets the Debian swirl
 # wallpaper (FuturePrototype, no wordmark) for new users.
 [General]
 ColorScheme=AureaOS
-AccentColor=200,45,45
+AccentColor=2,198,212
 BrowserApplication=firefox-esr.desktop
 XftAntialias=true
 XftHintStyle=hintslight

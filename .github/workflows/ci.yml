@@ -438,8 +438,8 @@ jobs:
           grep -q 'productName:         AureaOS' iso-v2/config/calamares/branding/aureaos/branding.desc \
             || { echo "::error::Calamares product name is not AureaOS"; exit 1; }
           # Red accent, not the old yellow.
-          grep -q '#c82d2d' iso-v2/config/calamares/branding/aureaos/branding.desc \
-            || { echo "::error::Calamares sidebar is not red"; exit 1; }
+          grep -q '#02c6d4' iso-v2/config/calamares/branding/aureaos/branding.desc \
+            || { echo "::error::Calamares sidebar is not the logo cyan"; exit 1; }
 
           # The CPU gate must be the FIRST exec step: before partition, so an
           # unsupported CPU is refused before any disk is touched.
@@ -483,7 +483,7 @@ jobs:
   # are AureaOS's own, and the wallpapers come from Debian's desktop-base.
   # ---------------------------------------------------------------------
   distro-identity:
-    name: AureaOS identity, red colours, Debian wallpapers
+    name: AureaOS identity, logo colours, Debian wallpapers
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -522,21 +522,21 @@ jobs:
           grep -q 'pikman' iso-v2/info.sh \
             || { echo "::error::pikman was dropped from the recipe"; exit 1; }
 
-      - name: Red colours and the wallpaper set
+      - name: Logo colours and the wallpaper set
         run: |
           set -euo pipefail
           [ -f iso-v2/config/aureaos/AureaOS.colors ] \
             || { echo "::error::AureaOS.colors missing"; exit 1; }
           grep -q 'ColorScheme=AureaOS' iso-v2/config/aureaos/AureaOS.colors \
             || { echo "::error::colour scheme name is wrong"; exit 1; }
-          grep -q '200,45,45' iso-v2/config/aureaos/AureaOS.colors \
-            || { echo "::error::colour scheme has no red accent"; exit 1; }
+          grep -q '2,198,212' iso-v2/config/aureaos/AureaOS.colors \
+            || { echo "::error::colour scheme has no logo cyan accent"; exit 1; }
           if grep -q '61,174,233' iso-v2/config/aureaos/AureaOS.colors; then
             echo "::error::the blue Breeze accent is still in the scheme"
             exit 1
           fi
-          grep -q 'AccentColor=200,45,45' iso-v2/config/aureaos/kdeglobals \
-            || { echo "::error::kdeglobals accent is not red"; exit 1; }
+          grep -q 'AccentColor=2,198,212' iso-v2/config/aureaos/kdeglobals \
+            || { echo "::error::kdeglobals accent is not the logo cyan"; exit 1; }
           grep -q 'LookAndFeelPackage=org.aureaos.desktop' iso-v2/config/aureaos/kdeglobals \
             || { echo "::error::kdeglobals does not use the AureaOS look-and-feel"; exit 1; }
           # The default wallpaper is one of the distro's own images.
