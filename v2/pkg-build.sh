@@ -129,7 +129,7 @@ fetch_source() {
 
   # Some PikaOS repos hardcode an x86-64 level in a place the injected
   # build-config cannot reach, because they never read DEB_CFLAGS_MAINT_APPEND:
-  #   otter-zenith/debian/rules  -Dcpu=x86_64_v3   (5x, every Zig build)
+  #   otter-zenith/debian/rules  OTR_CPU = x86_64_v3   (every otr build)
   #   general-packages/zig       ZIG_TARGET_MCPU x86_64_v3 (the toolchain itself)
   #   kernel-*/scripts/config.sh --set-val X86_64_VERSION 3
   # Left alone, those emit v3 objects that SIGILL on Ivy Bridge no matter what

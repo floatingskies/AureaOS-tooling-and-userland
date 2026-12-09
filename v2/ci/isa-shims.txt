@@ -18,9 +18,11 @@
 
 # otter-shell: otter-zenith is the aggregator that builds all ~60 otter
 # components (it clones the per-package Zig repos from pins.json and installs
-# them via debian/rules). Its rules pass the Zig CPU model explicitly, so the
-# whole shell would be v3 while the rest of the image is v2.
--Dcpu=x86_64_v3|-Dcpu=x86_64_v2
+# them via debian/rules). Its rules export OTR_CPU, and every otr build and
+# every prebuilt native dependency takes its level from that one variable, so
+# the whole shell would be v3 while the rest of the image is v2. Upstream used
+# to pass -Dcpu=x86_64_v3 to each Zig build; it now sets OTR_CPU once.
+OTR_CPU = x86_64_v3|OTR_CPU = x86_64_v2
 
 # general-packages/zig: the Zig compiler PikaOS ships is itself built for
 # x86_64_v3 by a sed in main.sh. A v3-built zig cannot even be *run* on the

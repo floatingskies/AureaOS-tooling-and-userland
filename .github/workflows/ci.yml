@@ -305,7 +305,7 @@ jobs:
           # repo|path-glob is derived from the shim itself; the mapping is
           # declared here because a shim has no way to say which repo it is for.
           declare -A REPO_OF=(
-            ['-Dcpu=x86_64_v3']=otter-shell/otter-zenith
+            ['OTR_CPU = x86_64_v3']=otter-shell/otter-zenith
             ['ZIG_TARGET_MCPU "x86_64_v3"']=general-packages/zig
             ['--set-val X86_64_VERSION 3']=kernel-packages/linux-pikaos-7.2
             ['-C target-cpu=x86-64-v3']=custom-gui-packages/pika-device-manager
