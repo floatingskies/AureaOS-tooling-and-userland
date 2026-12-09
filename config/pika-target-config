@@ -1,5 +1,5 @@
 #!/bin/bash
-# renardOS :: turn an unpacked live rootfs into an installed system
+# AnubisOS :: turn an unpacked live rootfs into an installed system
 #
 # Usage: pika-target-config [ROOT]
 #
@@ -48,8 +48,8 @@ fi
 # is not what a daily driver should do.
 say "apt behaviour: no Assume-Yes, periodic list updates on"
 mkdir -p "$ROOT/etc/apt/apt.conf.d"
-cat > "$ROOT/etc/apt/apt.conf.d/99-renardos" <<'EOF'
-// renardOS installed system.
+cat > "$ROOT/etc/apt/apt.conf.d/99-anubisos" <<'EOF'
+// AnubisOS installed system.
 APT::Install-Recommends "true";
 APT::Install-Suggests "false";
 APT::Keep-Downloaded-Packages "false";
@@ -61,9 +61,9 @@ EOF
 # ---- 3. remove live-session state -----------------------------------------
 say "removing live-session autologin and passwordless sudo"
 rm -f "$ROOT"/etc/sudoers.d/live-*
-rm -f "$ROOT/etc/sddm.conf.d/10-renardos-live.conf"
+rm -f "$ROOT/etc/sddm.conf.d/10-anubisos-live.conf"
 rm -rf "$ROOT/etc/systemd/system/getty@tty1.service.d"
-rm -f "$ROOT/etc/renardos-release"
+rm -f "$ROOT/etc/anubisos-release"
 
 # The installer must not offer itself again on the installed system. The
 # Calamares package stays installed (Debian ships it), but its menu entry goes:
@@ -81,7 +81,7 @@ rm -f "$ROOT/etc/polkit-1/rules.d/49-pika-install.rules"
 say "initramfs module list reset"
 mkdir -p "$ROOT/etc/initramfs-tools"
 cat > "$ROOT/etc/initramfs-tools/modules" <<'EOF'
-# renardOS installed system: no live-boot modules.
+# AnubisOS installed system: no live-boot modules.
 EOF
 
 say "target configuration done"

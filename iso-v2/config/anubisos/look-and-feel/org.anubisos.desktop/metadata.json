@@ -3,14 +3,14 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "renardOS"
+                "Name": "AnubisOS"
             }
         ],
         "Category": "",
-        "Description": "renardOS desktop defaults: Debian swirl wallpaper, red accents",
-        "Id": "org.renardos.desktop",
+        "Description": "AnubisOS desktop defaults: Debian swirl wallpaper, red accents",
+        "Id": "org.anubisos.desktop",
         "License": "MIT",
-        "Name": "renardOS",
+        "Name": "AnubisOS",
         "Version": "1.0",
         "Website": "https://github.com/floatingskies/pikaos-v2"
     }

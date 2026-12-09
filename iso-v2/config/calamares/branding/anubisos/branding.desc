@@ -1,12 +1,12 @@
-# renardOS :: Calamares branding
+# AnubisOS :: Calamares branding
 #
-# The logo is staged at build time from branding/renardOS.png (see
+# The logo is staged at build time from branding/AnubisOS.png (see
 # iso-v2/inner-build.sh), so this file only names it.
 #
 # The colours are red: the sidebar is near-black with a red current step, and
 # stylesheet.qss makes the default button red.
 ---
-componentName: renardos
+componentName: anubisos
 
 welcomeStyleCalamares: true
 welcomeExpandingLogo: true
@@ -15,13 +15,13 @@ windowSize: 860px,600px
 windowPlacement: center
 
 strings:
-    productName:         renardOS
-    shortProductName:    renardOS
+    productName:         AnubisOS
+    shortProductName:    AnubisOS
     version:             1.0
     shortVersion:        1.0
-    versionedName:       renardOS 1.0 (x86-64-v2)
-    shortVersionedName:  renardOS
-    bootloaderEntryName: renardOS
+    versionedName:       AnubisOS 1.0 (x86-64-v2)
+    shortVersionedName:  AnubisOS
+    bootloaderEntryName: AnubisOS
     productUrl:          https://github.com/floatingskies/pikaos-v2
     supportUrl:          https://github.com/floatingskies/pikaos-v2/issues
     knownIssuesUrl:      https://github.com/floatingskies/pikaos-v2/issues

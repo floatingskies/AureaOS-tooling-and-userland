@@ -430,15 +430,15 @@ jobs:
             grep -qE "^[[:space:]]*-[[:space:]]+${step}$" "$S" \
               || { echo "::error::settings.conf has no '$step' step"; exit 1; }
           done
-          grep -q 'branding: renardos' "$S" || { echo "::error::wrong branding"; exit 1; }
-          [ -f iso-v2/config/calamares/branding/renardos/branding.desc ] \
+          grep -q 'branding: anubisos' "$S" || { echo "::error::wrong branding"; exit 1; }
+          [ -f iso-v2/config/calamares/branding/anubisos/branding.desc ] \
             || { echo "::error::branding.desc missing"; exit 1; }
-          grep -q 'componentName: renardos' iso-v2/config/calamares/branding/renardos/branding.desc \
-            || { echo "::error::branding componentName is not renardos"; exit 1; }
-          grep -q 'productName:         renardOS' iso-v2/config/calamares/branding/renardos/branding.desc \
-            || { echo "::error::Calamares product name is not renardOS"; exit 1; }
+          grep -q 'componentName: anubisos' iso-v2/config/calamares/branding/anubisos/branding.desc \
+            || { echo "::error::branding componentName is not anubisos"; exit 1; }
+          grep -q 'productName:         AnubisOS' iso-v2/config/calamares/branding/anubisos/branding.desc \
+            || { echo "::error::Calamares product name is not AnubisOS"; exit 1; }
           # Red accent, not the old yellow.
-          grep -q '#c82d2d' iso-v2/config/calamares/branding/renardos/branding.desc \
+          grep -q '#c82d2d' iso-v2/config/calamares/branding/anubisos/branding.desc \
             || { echo "::error::Calamares sidebar is not red"; exit 1; }
 
           # The CPU gate must be the FIRST exec step: before partition, so an
@@ -467,9 +467,9 @@ jobs:
           grep -q 'initramfs' iso-v2/config/calamares/settings.conf \
             || { echo "::error::no initramfs step"; exit 1; }
           # The live user is removed, so the user page must forbid that name.
-          grep -q 'renard' iso-v2/config/calamares/modules/users.conf \
+          grep -q 'anubis' iso-v2/config/calamares/modules/users.conf \
             || { echo "::error::users.conf does not forbid the live user name"; exit 1; }
-          grep -q 'username: renard' iso-v2/config/calamares/modules/removeuser.conf \
+          grep -q 'username: anubis' iso-v2/config/calamares/modules/removeuser.conf \
             || { echo "::error::removeuser.conf does not name the live user"; exit 1; }
           # The target config script must exist and be staged.
           [ -x config/pika-target-config ] \
@@ -478,44 +478,44 @@ jobs:
             || { echo "::error::inner-build.sh does not stage pika-target-config"; exit 1; }
 
   # ---------------------------------------------------------------------
-  # renardOS identity. The distro keeps the PikaOS packages but must not
+  # AnubisOS identity. The distro keeps the PikaOS packages but must not
   # present PikaOS branding: the name, the logo, the wallpapers and the colours
-  # are renardOS's own, and the wallpapers come from Debian's desktop-base.
+  # are AnubisOS's own, and the wallpapers come from Debian's desktop-base.
   # ---------------------------------------------------------------------
   distro-identity:
-    name: renardOS identity, red colours, Debian wallpapers
+    name: AnubisOS identity, red colours, Debian wallpapers
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: os-release, ISO name and live user are renardOS
+      - name: os-release, ISO name and live user are AnubisOS
         run: |
           set -euo pipefail
-          grep -q 'DISTRO_NAME="renardOS"' iso-v2/config/renardos-port.sh \
-            || { echo "::error::os-release name is not renardOS"; exit 1; }
-          grep -q 'DISTRO_ID="renardos"' iso-v2/config/renardos-port.sh \
-            || { echo "::error::os-release ID is not renardos"; exit 1; }
-          grep -q 'ISO_DISTNAME="renardOS"' iso-v2/info.sh \
-            || { echo "::error::ISO name is not renardOS"; exit 1; }
-          grep -q 'LIVE_USER="renard"' iso-v2/info.sh \
-            || { echo "::error::live user is not renard"; exit 1; }
-          grep -q 'LIVE_HOSTNAME="renardos"' iso-v2/info.sh \
-            || { echo "::error::live hostname is not renardos"; exit 1; }
-          grep -q 'renardOS Live' iso-v2/data/grub/grub.cfg \
-            || { echo "::error::GRUB menu does not say renardOS"; exit 1; }
+          grep -q 'DISTRO_NAME="AnubisOS"' iso-v2/config/anubisos-port.sh \
+            || { echo "::error::os-release name is not AnubisOS"; exit 1; }
+          grep -q 'DISTRO_ID="anubisos"' iso-v2/config/anubisos-port.sh \
+            || { echo "::error::os-release ID is not anubisos"; exit 1; }
+          grep -q 'ISO_DISTNAME="AnubisOS"' iso-v2/info.sh \
+            || { echo "::error::ISO name is not AnubisOS"; exit 1; }
+          grep -q 'LIVE_USER="anubis"' iso-v2/info.sh \
+            || { echo "::error::live user is not anubis"; exit 1; }
+          grep -q 'LIVE_HOSTNAME="anubisos"' iso-v2/info.sh \
+            || { echo "::error::live hostname is not anubisos"; exit 1; }
+          grep -q 'AnubisOS Live' iso-v2/data/grub/grub.cfg \
+            || { echo "::error::GRUB menu does not say AnubisOS"; exit 1; }
 
       - name: PikaOS branding is removed, the packages stay
         run: |
           set -euo pipefail
           # The port script must delete the PikaOS artwork...
           for f in pika-logo.png pika-logo.svg; do
-            grep -q "$f" iso-v2/config/renardos-port.sh \
-              || { echo "::error::renardos-port.sh does not remove $f"; exit 1; }
+            grep -q "$f" iso-v2/config/anubisos-port.sh \
+              || { echo "::error::anubisos-port.sh does not remove $f"; exit 1; }
           done
-          grep -q 'wallpapers/pikaos' iso-v2/config/renardos-port.sh \
-            || { echo "::error::renardos-port.sh does not remove the PikaOS wallpaper"; exit 1; }
-          grep -q 'plymouth/themes/pikaos' iso-v2/config/renardos-port.sh \
-            || { echo "::error::renardos-port.sh does not remove the PikaOS plymouth theme"; exit 1; }
+          grep -q 'wallpapers/pikaos' iso-v2/config/anubisos-port.sh \
+            || { echo "::error::anubisos-port.sh does not remove the PikaOS wallpaper"; exit 1; }
+          grep -q 'plymouth/themes/pikaos' iso-v2/config/anubisos-port.sh \
+            || { echo "::error::anubisos-port.sh does not remove the PikaOS plymouth theme"; exit 1; }
           # ...while the PikaOS packages stay in the recipe.
           grep -q 'pika-wallpapers' iso-v2/info.sh \
             || { echo "::error::the PikaOS packages were dropped from the recipe"; exit 1; }
@@ -525,24 +525,24 @@ jobs:
       - name: Red colours and the wallpaper set
         run: |
           set -euo pipefail
-          [ -f iso-v2/config/renardos/RenardOS.colors ] \
-            || { echo "::error::RenardOS.colors missing"; exit 1; }
-          grep -q 'ColorScheme=RenardOS' iso-v2/config/renardos/RenardOS.colors \
+          [ -f iso-v2/config/anubisos/AnubisOS.colors ] \
+            || { echo "::error::AnubisOS.colors missing"; exit 1; }
+          grep -q 'ColorScheme=AnubisOS' iso-v2/config/anubisos/AnubisOS.colors \
             || { echo "::error::colour scheme name is wrong"; exit 1; }
-          grep -q '200,45,45' iso-v2/config/renardos/RenardOS.colors \
+          grep -q '200,45,45' iso-v2/config/anubisos/AnubisOS.colors \
             || { echo "::error::colour scheme has no red accent"; exit 1; }
-          if grep -q '61,174,233' iso-v2/config/renardos/RenardOS.colors; then
+          if grep -q '61,174,233' iso-v2/config/anubisos/AnubisOS.colors; then
             echo "::error::the blue Breeze accent is still in the scheme"
             exit 1
           fi
-          grep -q 'AccentColor=200,45,45' iso-v2/config/renardos/kdeglobals \
+          grep -q 'AccentColor=200,45,45' iso-v2/config/anubisos/kdeglobals \
             || { echo "::error::kdeglobals accent is not red"; exit 1; }
-          grep -q 'LookAndFeelPackage=org.renardos.desktop' iso-v2/config/renardos/kdeglobals \
-            || { echo "::error::kdeglobals does not use the renardOS look-and-feel"; exit 1; }
+          grep -q 'LookAndFeelPackage=org.anubisos.desktop' iso-v2/config/anubisos/kdeglobals \
+            || { echo "::error::kdeglobals does not use the AnubisOS look-and-feel"; exit 1; }
           # The default wallpaper is one of the distro's own images.
-          grep -q 'wallpapers/renardOS-' \
-            iso-v2/config/renardos/look-and-feel/org.renardos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js \
-            || { echo "::error::default wallpaper is not a renardOS wallpaper"; exit 1; }
+          grep -q 'wallpapers/AnubisOS-' \
+            iso-v2/config/anubisos/look-and-feel/org.anubisos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js \
+            || { echo "::error::default wallpaper is not an AnubisOS wallpaper"; exit 1; }
           # Debian's desktop-base is installed too, so the swirl themes (with
           # and without the wordmark) are in the chooser.
           grep -q 'desktop-base' iso-v2/info.sh \
@@ -561,32 +561,32 @@ jobs:
           echo "$n wallpaper image(s)"
           grep -q 'wallpapers' iso-v2/inner-build.sh \
             || { echo "::error::inner-build.sh does not stage wallpapers/"; exit 1; }
-          grep -q 'usr/share/wallpapers/renardOS-' iso-v2/config/renardos-port.sh \
-            || { echo "::error::renardos-port.sh does not create wallpaper packages"; exit 1; }
-          grep -q 'backgrounds/renardOS' iso-v2/config/renardos-port.sh \
-            || { echo "::error::renardos-port.sh does not install the plain files"; exit 1; }
+          grep -q 'usr/share/wallpapers/AnubisOS-' iso-v2/config/anubisos-port.sh \
+            || { echo "::error::anubisos-port.sh does not create wallpaper packages"; exit 1; }
+          grep -q 'backgrounds/AnubisOS' iso-v2/config/anubisos-port.sh \
+            || { echo "::error::anubisos-port.sh does not install the plain files"; exit 1; }
           # The default wallpaper is the Adventure Time day/night pair.
-          layout=iso-v2/config/renardos/look-and-feel/org.renardos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
-          grep -q 'wallpapers/renardOS-adventure-time"' "$layout" \
+          layout=iso-v2/config/anubisos/look-and-feel/org.anubisos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
+          grep -q 'wallpapers/AnubisOS-adventure-time"' "$layout" \
             || { echo "::error::default wallpaper is not the Adventure Time day/night pair"; exit 1; }
           grep -q 'writeConfig("DynamicMode", 1)' "$layout" \
             || { echo "::error::the default wallpaper does not switch by time of day"; exit 1; }
           for img in adventure-time-daytime.jpg adventure-time-sunrise.jpg; do
             [ -f "wallpapers/$img" ] || { echo "::error::wallpapers/$img is missing"; exit 1; }
           done
-          grep -q 'images_dark' iso-v2/config/renardos-port.sh \
-            || { echo "::error::renardos-port.sh does not build the day/night package"; exit 1; }
+          grep -q 'images_dark' iso-v2/config/anubisos-port.sh \
+            || { echo "::error::anubisos-port.sh does not build the day/night package"; exit 1; }
           echo "default wallpaper: Adventure Time (daytime / sunrise)"
 
       - name: The logo is staged and used
         run: |
           set -euo pipefail
-          [ -f branding/renardOS.png ] || { echo "::error::branding/renardOS.png missing"; exit 1; }
-          grep -q 'branding/renardOS.png' iso-v2/inner-build.sh \
-            || { echo "::error::inner-build.sh does not stage the renardOS logo"; exit 1; }
-          grep -q 'renardos-port.sh' iso-v2/inner-build.sh \
-            || { echo "::error::inner-build.sh does not run renardos-port.sh"; exit 1; }
-          [ -f iso-v2/config/renardos/plymouth/renardos.script ] \
+          [ -f branding/AnubisOS.png ] || { echo "::error::branding/AnubisOS.png missing"; exit 1; }
+          grep -q 'branding/AnubisOS.png' iso-v2/inner-build.sh \
+            || { echo "::error::inner-build.sh does not stage the AnubisOS logo"; exit 1; }
+          grep -q 'anubisos-port.sh' iso-v2/inner-build.sh \
+            || { echo "::error::inner-build.sh does not run anubisos-port.sh"; exit 1; }
+          [ -f iso-v2/config/anubisos/plymouth/anubisos.script ] \
             || { echo "::error::plymouth theme missing"; exit 1; }
 
   installer-paths:

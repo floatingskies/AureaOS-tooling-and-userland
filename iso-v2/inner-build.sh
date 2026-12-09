@@ -1,5 +1,5 @@
 #! /bin/bash
-# renardOS live ISO pipeline. Runs INSIDE the privileged pika-iso-v2 container
+# AnubisOS live ISO pipeline. Runs INSIDE the privileged pika-iso-v2 container
 # with the project root bind-mounted at /build. UEFI-only, GRUB2 + Debian
 # live-boot + xorriso, but the rootfs is built from Debian sid plus the local
 # x86-64-v2 PikaOS repo.
@@ -132,9 +132,9 @@ install -d "$ROOTFS_PATH/usr/share/applications"
 cat > "$ROOTFS_PATH/usr/share/applications/pika-install-cli.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Install renardOS (command line)
-Name[pt_BR]=Instalar renardOS (linha de comando)
-Comment=Install renardOS to your disk (x86-64-v2), text mode
+Name=Install AnubisOS (command line)
+Name[pt_BR]=Instalar AnubisOS (linha de comando)
+Comment=Install AnubisOS to your disk (x86-64-v2), text mode
 Exec=pkexec /usr/bin/pika-install-cli
 Icon=drive-harddisk
 Terminal=true
@@ -152,8 +152,8 @@ EOF
 log "staging Calamares (/etc/calamares)"
 install -d "$ROOTFS_PATH/etc/calamares"
 cp -a "$HERE/config/calamares/." "$ROOTFS_PATH/etc/calamares/"
-install -Dm0644 "$ROOT/branding/renardOS.png" \
-    "$ROOTFS_PATH/etc/calamares/branding/renardos/logo.png"
+install -Dm0644 "$ROOT/branding/AnubisOS.png" \
+    "$ROOTFS_PATH/etc/calamares/branding/anubisos/logo.png"
 
 log "staging the installer launcher"
 install -Dm0755 "$ROOT/config/pika-installer"        "$ROOTFS_PATH/usr/bin/pika-installer"
@@ -165,9 +165,9 @@ install -Dm0755 "$ROOT/config/pika-target-config"    "$ROOTFS_PATH/usr/bin/pika-
 cat > "$ROOTFS_PATH/usr/share/applications/pika-installer.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Install renardOS
-Name[pt_BR]=Instalar renardOS
-Comment=Install renardOS on this computer (x86-64-v2)
+Name=Install AnubisOS
+Name[pt_BR]=Instalar AnubisOS
+Comment=Install AnubisOS on this computer (x86-64-v2)
 Exec=/usr/bin/pika-installer
 Icon=calamares
 Terminal=false
@@ -181,8 +181,8 @@ install -d "$ROOTFS_PATH/etc/xdg/autostart"
 cat > "$ROOTFS_PATH/etc/xdg/autostart/pika-installer-prompt.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Install renardOS
-Comment=Offer to install renardOS
+Name=Install AnubisOS
+Comment=Offer to install AnubisOS
 Exec=/usr/bin/pika-installer-prompt
 Icon=calamares
 Terminal=false
@@ -218,20 +218,20 @@ install -m 0755 "$HERE/config/live-setup.sh" "$ROOTFS_PATH/root/live-setup.sh"
 chroot "$ROOTFS_PATH" /bin/bash /root/live-setup.sh || die "live-setup failed"
 
 # Distribution identity: os-release, logo, apt behaviour, KDE debloat and the
-# licence notices. The renardOS assets (red colour scheme, look-and-feel with
+# licence notices. The AnubisOS assets (red colour scheme, look-and-feel with
 # the Debian swirl wallpaper, plymouth theme) are staged first; the port script
 # installs them and removes the PikaOS artwork.
-install -d "$ROOTFS_PATH/usr/share/renardos/branding"
-cp -a "$HERE/config/renardos/." "$ROOTFS_PATH/usr/share/renardos/"
-install -Dm0644 "$ROOT/branding/renardOS.png" \
-    "$ROOTFS_PATH/usr/share/renardos/branding/logo.png"
-# The distro wallpaper set. renardos-port.sh turns these into KDE wallpaper
+install -d "$ROOTFS_PATH/usr/share/anubisos/branding"
+cp -a "$HERE/config/anubisos/." "$ROOTFS_PATH/usr/share/anubisos/"
+install -Dm0644 "$ROOT/branding/AnubisOS.png" \
+    "$ROOTFS_PATH/usr/share/anubisos/branding/logo.png"
+# The distro wallpaper set. anubisos-port.sh turns these into KDE wallpaper
 # packages; they are staged here so the port script has one source directory.
 if [ -d "$ROOT/wallpapers" ]; then
-    cp -a "$ROOT/wallpapers" "$ROOTFS_PATH/usr/share/renardos/wallpapers"
+    cp -a "$ROOT/wallpapers" "$ROOTFS_PATH/usr/share/anubisos/wallpapers"
 fi
-install -Dm0755 "$HERE/config/renardos-port.sh" "$ROOTFS_PATH/root/renardos-port.sh"
-chroot "$ROOTFS_PATH" /bin/bash /root/renardos-port.sh || die "renardos-port failed"
+install -Dm0755 "$HERE/config/anubisos-port.sh" "$ROOTFS_PATH/root/anubisos-port.sh"
+chroot "$ROOTFS_PATH" /bin/bash /root/anubisos-port.sh || die "anubisos-port failed"
 
 # Daily-driver defaults: zram, sysctls, journal cap, SDDM theme and the
 # services a desktop expects on first boot. Copied to the target by the
@@ -245,7 +245,7 @@ ISO_KERNEL="$(basename "$(ls "$ROOTFS_PATH"/boot/vmlinuz-* | head -1)" | sed 's/
 echo "kernel: $ISO_KERNEL"
 
 umount_all
-rm -rf "$ROOTFS_PATH$REPO_MNT" "$ROOTFS_PATH/root/live.env" "$ROOTFS_PATH/root/live-setup.sh" "$ROOTFS_PATH/root/renardos-port.sh" "$ROOTFS_PATH/root/pika-qol.sh"
+rm -rf "$ROOTFS_PATH$REPO_MNT" "$ROOTFS_PATH/root/live.env" "$ROOTFS_PATH/root/live-setup.sh" "$ROOTFS_PATH/root/anubisos-port.sh" "$ROOTFS_PATH/root/pika-qol.sh"
 
 # ---------------------------------------------------------------------------
 # 3. squashfs

@@ -1,5 +1,5 @@
 #!/bin/bash
-# renardOS :: x86-64 microarchitecture level detector
+# AnubisOS :: x86-64 microarchitecture level detector
 #
 # Reports which x86-64 level the running CPU actually supports, so the
 # installer can tell the user whether this build fits their machine and warn

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=AnubisOS
+Description=AnubisOS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/anubisos
+ScriptFile=/usr/share/plymouth/themes/anubisos/anubisos.script

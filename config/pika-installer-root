@@ -1,5 +1,5 @@
 #!/bin/bash
-# renardOS :: graphical installer root helper
+# AnubisOS :: graphical installer root helper
 #
 # Started by /usr/bin/pika-installer through pkexec. It resolves the live
 # squashfs (the mount point is only known at run time), writes it into the

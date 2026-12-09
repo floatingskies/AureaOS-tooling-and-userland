@@ -1,4 +1,4 @@
-# renardOS
+# AnubisOS
 
 A gaming-oriented Linux distribution built on the PikaOS component set,
 recompiled and retargeted for **x86-64-v2** hardware — which means it actually
@@ -59,7 +59,7 @@ missing_v3=avx2 bmi1 bmi2 fma movbe
 verdict=x86-64-v2: this image is a perfect fit. x86-64-v3 packages would SIGILL.
 ```
 
-| Level | CPU generation | renardOS | v3 build |
+| Level | CPU generation | AnubisOS | v3 build |
 |---|---|---|---|
 | `v1` | pre-2008 | may not run | no |
 | `v2` | Nehalem (2008) → Ivy Bridge (2012) | **runs** | no |
@@ -89,33 +89,33 @@ UEFI boot via a GRUB `BOOTX64.EFI` El Torito image.
 
 ## Branding
 
-renardOS keeps the PikaOS **packages** — pikman, the themes, the tools — but
-does not present PikaOS branding. `iso-v2/config/renardos-port.sh` writes the
+AnubisOS keeps the PikaOS **packages** — pikman, the themes, the tools — but
+does not present PikaOS branding. `iso-v2/config/anubisos-port.sh` writes the
 identity and removes the PikaOS artwork from the image:
 
 | Item | Value |
 |---|---|
-| name | `renardOS` (`ID=renardos`, `ID_LIKE=debian`) |
-| logo | `branding/renardOS.png`, installed as `renardos-logo` |
+| name | `AnubisOS` (`ID=anubisos`, `ID_LIKE=debian`) |
+| logo | `branding/AnubisOS.png`, installed as `anubisos-logo` |
 | accent colour | red `#c82d2d` (`200,45,45`) |
-| colour scheme | `RenardOS.colors`, a Breeze Dark scheme with a red accent |
-| look-and-feel | `org.renardos.desktop` |
+| colour scheme | `AnubisOS.colors`, a Breeze Dark scheme with a red accent |
+| look-and-feel | `org.anubisos.desktop` |
 | wallpaper | Adventure Time day/night pair by default; every image in `wallpapers/` is selectable |
-| plymouth | `renardos` theme: logo on a dark red background |
+| plymouth | `anubisos` theme: logo on a dark red background |
 | GRUB | red highlight, in the live menu and on the installed system |
-| live user | `renard` / `renard` |
+| live user | `anubis` / `anubis` |
 
 The default wallpaper is a day/night pair from the repo's `wallpapers/` folder:
 `adventure-time-daytime.jpg` by day and `adventure-time-sunrise.jpg` at night.
-`renardos-port.sh` builds it as one KDE wallpaper package,
-`/usr/share/wallpapers/renardOS-adventure-time/`, with the light image in
+`anubisos-port.sh` builds it as one KDE wallpaper package,
+`/usr/share/wallpapers/AnubisOS-adventure-time/`, with the light image in
 `contents/images/` and the dark image in `contents/images_dark/`. The layout
 sets `DynamicMode` to 1 (`DayNight`), so Plasma switches the image by time of
 day. This needs Plasma 6.4 or later.
 
 Every other image in `wallpapers/` is installed twice: as a plain file in
-`/usr/share/backgrounds/renardOS/`, and as its own KDE wallpaper package under
-`/usr/share/wallpapers/renardOS-<name>/`, so each one is selectable in Desktop
+`/usr/share/backgrounds/AnubisOS/`, and as its own KDE wallpaper package under
+`/usr/share/wallpapers/AnubisOS-<name>/`, so each one is selectable in Desktop
 Settings. The day/night XMLs in `wallpapers/dynamic/` are installed with their
 paths rewritten.
 
@@ -126,7 +126,7 @@ would replace Debian's and take the Debian wallpapers with it.
 
 The PikaOS logo, wallpapers and plymouth theme are deleted from the image. The
 packages that shipped them stay installed, and their copyright notices stay in
-`/usr/share/doc/renardos/copyright`.
+`/usr/share/doc/anubisos/copyright`.
 
 ---
 
@@ -148,7 +148,7 @@ Configuration lives in `iso-v2/config/calamares/` and is installed to
 | `modules/bootloader.conf` | **GRUB** for UEFI and BIOS, EFI fallback path |
 | `modules/packages.conf` | removes `live-boot` from the target |
 | `modules/unpackfs.conf` | the live squashfs (path rewritten at launch) |
-| `branding/renardos/` | product name, logo, red colours |
+| `branding/anubisos/` | product name, logo, red colours |
 
 Two custom steps run outside the stock modules:
 
@@ -197,9 +197,9 @@ without a text editor, a screenshot tool, thumbnails or Bluetooth.
 
 | ISO | Size | Desktop |
 |---|---|---|
-| `renardOS-KDE-amd64-<date>-<patch>.iso` | ~4.5G | KDE Plasma 6 + SDDM |
+| `AnubisOS-KDE-amd64-<date>-<patch>.iso` | ~4.5G | KDE Plasma 6 + SDDM |
 
-Live user: **`renard`** / **`renard`**
+Live user: **`anubis`** / **`anubis`**
 
 ---
 
@@ -251,7 +251,7 @@ full ISO build, since the rootfs alone exceeds a runner's ephemeral disk:
 * every Calamares YAML file parses, the page sequence is complete, and the CPU
   gate is the first exec step
 * the Calamares target step removes `live-boot` and rewrites apt sources
-* the identity is renardOS, the colours are red, every image in `wallpapers/`
+* the identity is AnubisOS, the colours are red, every image in `wallpapers/`
   becomes a KDE wallpaper package, and the PikaOS artwork is removed while the
   packages stay
 * no reference to the PikaOS upstream apt repo
@@ -279,12 +279,12 @@ config/
   pika-cpu-gate           Calamares' first exec step
   pika-target-config      live rootfs -> installed system
 branding/
-  renardOS.png            the distro logo
+  AnubisOS.png            the distro logo
 wallpapers/               the distro wallpaper set (installed as KDE packages)
 iso-v2/                   the v2 live ISO build (GRUB2 + Debian live-boot)
-  config/calamares/       Calamares settings, modules and renardOS branding
-  config/renardos/        red colour scheme, look-and-feel, plymouth theme
-  config/renardos-port.sh os-release, logo, wallpaper, PikaOS artwork removal
+  config/calamares/       Calamares settings, modules and AnubisOS branding
+  config/anubisos/        red colour scheme, look-and-feel, plymouth theme
+  config/anubisos-port.sh os-release, logo, wallpaper, PikaOS artwork removal
   config/pika-qol.sh      daily-driver defaults (zram, services, sysctls)
 v2/                       x86-64-v2 package fleet, build cache and apt index
 .github/workflows/ci.yml  fast checks on every push

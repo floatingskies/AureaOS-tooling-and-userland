@@ -1,5 +1,5 @@
 #! /bin/bash
-# Common variables for the renardOS live ISO build.
+# Common variables for the AnubisOS live ISO build.
 #
 # Method adapted from PikaOS images/live-iso-kde (git.pika-os.com):
 #   UEFI-only, mksquashfs zstd-22, xorriso appended GPT EFI partition.
@@ -10,21 +10,21 @@
 HERE="${HERE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 ROOT="${ROOT:-$(cd "$HERE/.." && pwd)}"
 
-export ISO_DISTNAME="renardOS"
+export ISO_DISTNAME="AnubisOS"
 export ISO_DESKTOP="KDE"
 export ISO_ARCH="amd64"
 export ISO_RELEASE="1.0"
 export ISO_PATCH="1"
 ISO_DATE="$(date +%y.%m.%d)"
 export ISO_DATE
-export ISO_LABEL="RENARD $ISO_DATE $ISO_PATCH"
+export ISO_LABEL="ANUBIS $ISO_DATE $ISO_PATCH"
 ISO_IMAGE="$ISO_DISTNAME-$ISO_DESKTOP-$ISO_RELEASE-$ISO_ARCH-$(date +%F)-$ISO_PATCH"
 export ISO_IMAGE
 
-export LIVE_HOSTNAME="renardos"
-export LIVE_USER="renard"
+export LIVE_HOSTNAME="anubisos"
+export LIVE_USER="anubis"
 export LIVE_UID=1001
-export LIVE_GECOS="renardOS Live User"
+export LIVE_GECOS="AnubisOS Live User"
 
 export BUILD="$HERE/build"
 export ROOTFS="$BUILD/rootfs"

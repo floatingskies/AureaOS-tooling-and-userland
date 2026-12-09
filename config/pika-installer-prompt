@@ -1,5 +1,5 @@
 #!/bin/bash
-# renardOS :: live-session install prompt
+# AnubisOS :: live-session install prompt
 #
 # Autostarted once per live boot. It offers the graphical installer and gets
 # out of the way if the user wants to keep trying the live session.
@@ -12,8 +12,8 @@ INSTALLER="${INSTALLER:-/usr/bin/pika-installer}"
 # Nothing to do without a graphical session.
 [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || exit 0
 
-TITLE="renardOS"
-TEXT="Install renardOS on this computer?
+TITLE="AnubisOS"
+TEXT="Install AnubisOS on this computer?
 
 You can keep using the live session without installing."
 

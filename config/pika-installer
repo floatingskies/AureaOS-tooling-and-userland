@@ -1,5 +1,5 @@
 #!/bin/bash
-# renardOS :: graphical installer launcher
+# AnubisOS :: graphical installer launcher
 #
 # Runs as the live user. It checks the CPU level first, so an unsupported
 # machine gets a clear dialog instead of a failed install, then hands over to
@@ -15,9 +15,9 @@ ROOT_HELPER="${ROOT_HELPER:-/usr/bin/pika-installer-root}"
 dialog_error() {
     local text="$1"
     if command -v kdialog >/dev/null 2>&1; then
-        kdialog --title "renardOS" --error "$text"
+        kdialog --title "AnubisOS" --error "$text"
     elif command -v zenity >/dev/null 2>&1; then
-        zenity --error --title "renardOS" --text "$text"
+        zenity --error --title "AnubisOS" --text "$text"
     else
         printf '%s\n' "$text" >&2
     fi
@@ -35,7 +35,7 @@ case "$level" in
 Processor: ${model:-unknown}
 Detected level: ${level:-unknown}
 
-renardOS needs x86-64-v2 (Nehalem, 2008, or newer).
+AnubisOS needs x86-64-v2 (Nehalem, 2008, or newer).
 The command-line installer can still try:
   sudo pika-install-cli --yes"
         exit 1

@@ -1,13 +1,13 @@
-# renardOS :: system-wide KDE defaults
+# AnubisOS :: system-wide KDE defaults
 #
-# ColorScheme points at /usr/share/color-schemes/RenardOS.colors, a Breeze Dark
+# ColorScheme points at /usr/share/color-schemes/AnubisOS.colors, a Breeze Dark
 # scheme with the accent changed to red. AccentColor is the Plasma 6 accent
 # override, so selections, focus rings and sliders are red everywhere.
 #
-# LookAndFeelPackage is renardOS's own package: it sets the Debian swirl
+# LookAndFeelPackage is AnubisOS's own package: it sets the Debian swirl
 # wallpaper (FuturePrototype, no wordmark) for new users.
 [General]
-ColorScheme=RenardOS
+ColorScheme=AnubisOS
 AccentColor=200,45,45
 BrowserApplication=firefox-esr.desktop
 XftAntialias=true
@@ -15,5 +15,5 @@ XftHintStyle=hintslight
 XftSubPixel=rgb
 
 [KDE]
-LookAndFeelPackage=org.renardos.desktop
+LookAndFeelPackage=org.anubisos.desktop
 SingleClick=false

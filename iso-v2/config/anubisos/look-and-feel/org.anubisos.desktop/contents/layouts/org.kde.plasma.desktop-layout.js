@@ -1,7 +1,7 @@
-// renardOS :: default Plasma desktop layout
+// AnubisOS :: default Plasma desktop layout
 //
 // The default wallpaper is the Adventure Time day/night pair, installed by
-// renardos-port.sh as /usr/share/wallpapers/renardOS-adventure-time:
+// anubisos-port.sh as /usr/share/wallpapers/AnubisOS-adventure-time:
 //
 //   contents/images/       adventure-time-daytime.jpg   (light)
 //   contents/images_dark/  adventure-time-sunrise.jpg   (dark)
@@ -18,6 +18,6 @@ var desktopsArray = desktopsForActivity(currentActivity());
 for (var j = 0; j < desktopsArray.length; j++) {
     desktopsArray[j].wallpaperPlugin = 'org.kde.image';
     desktopsArray[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/renardOS-adventure-time");
+    desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/AnubisOS-adventure-time");
     desktopsArray[j].writeConfig("DynamicMode", 1);
 }
