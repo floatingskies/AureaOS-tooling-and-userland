@@ -2,7 +2,7 @@ name: repo-publish
 
 # Publishes the PikaOS-v2 flat APT repository to GitHub Pages so an *installed*
 # system can keep updating (config/pika-install points at
-# https://<owner>.github.io/pikaos-v2/).
+# https://<owner>.github.io/<repo>/).
 #
 # One-time setup: Settings -> Pages -> Build and deployment -> Source:
 # "GitHub Actions". Until that is enabled the deploy step fails; the indexing
