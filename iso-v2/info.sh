@@ -160,7 +160,7 @@ virt-manager qemu-system-x86
 # whole install with "Unable to locate package".
 export PIKA_PKGS="
 pika-wallpapers sound-theme-pika papirus-colors plymouth-theme-pika
-pika-kde-desktop pika-kde-settings
+pika-kde-settings
 pikman pikman-update-manager apx falcond-gui
 pika-apx-configs pika-sources pika-welcome
 "

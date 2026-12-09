@@ -132,6 +132,10 @@ def main():
         print("recipe names that are not in the v2 repository index:", file=sys.stderr)
         for name in sorted(missing_from_pool):
             print("  " + name, file=sys.stderr)
+        # Most of these are plain Debian packages, which is fine. The caller
+        # checks every name against apt, so one that is in neither the v2 repo
+        # nor Debian is reported there, before the ISO build starts.
+        external.update(missing_from_pool)
 
     for name in sorted(external):
         print(name)
