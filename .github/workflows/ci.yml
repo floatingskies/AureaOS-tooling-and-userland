@@ -581,8 +581,8 @@ jobs:
       - name: The logo is staged and used
         run: |
           set -euo pipefail
-          [ -f AureaOS.png ] || { echo "::error::AureaOS.png missing from the repo root"; exit 1; }
-          grep -q 'AureaOS.png' iso-v2/inner-build.sh \
+          [ -f branding/AureaOS.png ] || { echo "::error::branding/AureaOS.png missing"; exit 1; }
+          grep -q 'branding/AureaOS.png' iso-v2/inner-build.sh \
             || { echo "::error::inner-build.sh does not stage the AureaOS logo"; exit 1; }
           grep -q 'aureaos-port.sh' iso-v2/inner-build.sh \
             || { echo "::error::inner-build.sh does not run aureaos-port.sh"; exit 1; }

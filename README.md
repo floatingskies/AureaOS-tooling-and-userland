@@ -96,7 +96,7 @@ identity and removes the PikaOS artwork from the image:
 | Item | Value |
 |---|---|
 | name | `AureaOS` (`ID=aureaos`, `ID_LIKE=debian`) |
-| logo | `AureaOS.png` at the repo root, installed as `aureaos-logo` |
+| logo | `branding/AureaOS.png`, installed as `aureaos-logo` |
 | accent colour | red `#c82d2d` (`200,45,45`) |
 | colour scheme | `AureaOS.colors`, a Breeze Dark scheme with a red accent |
 | look-and-feel | `org.aureaos.desktop` |
@@ -277,7 +277,8 @@ config/
   pika-installer-prompt   once-per-boot install prompt
   pika-cpu-gate           Calamares' first exec step
   pika-target-config      live rootfs -> installed system
-AureaOS.png               the distro logo
+branding/
+  AureaOS.png            the distro logo
 wallpapers/               the distro wallpaper set (installed as KDE packages)
 iso-v2/                   the v2 live ISO build (GRUB2 + Debian live-boot)
   config/calamares/       Calamares settings, modules and AureaOS branding

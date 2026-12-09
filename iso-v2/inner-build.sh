@@ -25,7 +25,7 @@ die() { printf '\033[1;31m!!! %s\033[0m\n' "$*" >&2; exit 1; }
 
 case "$MODE" in
     minimal) PKGS="$BASE_PKGS $INSTALLER_PKGS $CODEC_PKGS" ;;
-    full)    PKGS="$BASE_PKGS $INSTALLER_PKGS $FIRMWARE_PKGS $DESKTOP_PKGS $CODEC_PKGS $GAMING_PKGS $PIKA_PKGS" ;;
+    full)    PKGS="$BASE_PKGS $INSTALLER_PKGS $FIRMWARE_PKGS $DESKTOP_PKGS $CODEC_PKGS $GAMING_PKGS $PIKA_PKGS $EXTRA_PKGS" ;;
     *)       die "unknown MODE '$MODE' (use minimal|full)" ;;
 esac
 
@@ -152,7 +152,7 @@ EOF
 log "staging Calamares (/etc/calamares)"
 install -d "$ROOTFS_PATH/etc/calamares"
 cp -a "$HERE/config/calamares/." "$ROOTFS_PATH/etc/calamares/"
-install -Dm0644 "$ROOT/AureaOS.png" \
+install -Dm0644 "$ROOT/branding/AureaOS.png" \
     "$ROOTFS_PATH/etc/calamares/branding/aureaos/logo.png"
 
 log "staging the installer launcher"
@@ -223,7 +223,7 @@ chroot "$ROOTFS_PATH" /bin/bash /root/live-setup.sh || die "live-setup failed"
 # installs them and removes the PikaOS artwork.
 install -d "$ROOTFS_PATH/usr/share/aureaos/branding"
 cp -a "$HERE/config/aureaos/." "$ROOTFS_PATH/usr/share/aureaos/"
-install -Dm0644 "$ROOT/AureaOS.png" \
+install -Dm0644 "$ROOT/branding/AureaOS.png" \
     "$ROOTFS_PATH/usr/share/aureaos/branding/logo.png"
 # The distro wallpaper set. aureaos-port.sh turns these into KDE wallpaper
 # packages; they are staged here so the port script has one source directory.

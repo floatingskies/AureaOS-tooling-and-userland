@@ -116,6 +116,28 @@ export GAMING_PKGS="
 gamemode mangohud vkbasalt goverlay
 "
 
+# Extra software that a plain Debian install and PikaOS do not bring. Every
+# package below is in Debian sid, so no extra repository is needed.
+#
+#   monitors     btop, fastfetch, nvtop
+#   shell        bat, fzf, ripgrep, fd-find, zoxide, micro
+#   system care  timeshift, deja-dup, gufw, gparted, gnome-disk-utility
+#   drives       smartmontools, nvme-cli
+#   power        powertop, irqbalance
+#   apps         mpv, yt-dlp, keepassxc, syncthing, flatseal
+#   containers   distrobox, podman
+#   virtual      virt-manager, qemu-system-x86
+export EXTRA_PKGS="
+btop fastfetch nvtop
+bat fzf ripgrep fd-find zoxide micro
+timeshift deja-dup gufw gparted gnome-disk-utility
+smartmontools nvme-cli
+powertop irqbalance
+mpv yt-dlp keepassxc syncthing flatseal
+distrobox podman
+virt-manager qemu-system-x86
+"
+
 # PikaOS branding, KDE customisations and the PikaOS tool suite, all rebuilt for
 # x86-64-v2 and installed from the local v2 repo (see v2/ci/packages.tsv for the
 # fleet and why some entries are parked).

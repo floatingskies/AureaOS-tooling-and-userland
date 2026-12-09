@@ -1,6 +1,6 @@
 # AureaOS :: Calamares branding
 #
-# The logo is staged at build time from AureaOS.png at the repo root (see
+# The logo is staged at build time from branding/AureaOS.png (see
 # iso-v2/inner-build.sh), so this file only names it.
 #
 # The colours are red: the sidebar is near-black with a red current step, and
