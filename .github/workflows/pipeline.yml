@@ -115,11 +115,10 @@ jobs:
           echo "recipe: $(wc -l < recipe.txt) packages"
 
       - name: Check the dependency closure against Debian sid
-        env:
-          IMAGE: ghcr.io/${{ github.repository }}/pika-v2-builder:latest
         run: |
           set -euo pipefail
-          img="$IMAGE"
+          # GHCR paths are lowercase; the repository name is not.
+          img="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')/pika-v2-builder:latest"
           if [ "${{ inputs.push_images }}" != "true" ]; then img=pika-v2-builder; fi
           pull=""; [ "${{ inputs.push_images }}" = "true" ] && pull="--pull=always"
           # shellcheck disable=SC2086

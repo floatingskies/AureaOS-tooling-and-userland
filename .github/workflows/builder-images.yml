@@ -90,12 +90,15 @@ jobs:
               if [ "$PUSH_IMAGES" = "false" ]; then should_push=false; else should_push=true; fi ;;
             *) should_push=true ;;
           esac
+          # A registry path must be lowercase, and the repository name is not
+          # (AnubisOS-tooling-and-userland), so fold it before building the ref.
+          repo="$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
           {
             echo "tag=$tag"
             echo "should_push=$should_push"
-            echo "image=$REGISTRY/$GITHUB_REPOSITORY/${{ matrix.image }}"
+            echo "image=$REGISTRY/$repo/${{ matrix.image }}"
           } >> "$GITHUB_OUTPUT"
-          echo "image=$REGISTRY/$GITHUB_REPOSITORY/${{ matrix.image }}:$tag (push=$should_push)"
+          echo "image=$REGISTRY/$repo/${{ matrix.image }}:$tag (push=$should_push)"
 
       - uses: docker/setup-buildx-action@v3
 

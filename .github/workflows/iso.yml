@@ -121,7 +121,7 @@ jobs:
           set -euo pipefail
           img="$IN_IMAGE"
           if [ -z "$img" ] && [ "$PULL" = "true" ]; then
-            img="ghcr.io/$GITHUB_REPOSITORY/pika-iso-v2:latest"
+            img="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')/pika-iso-v2:latest"
           fi
           echo "image=$img" >> "$GITHUB_OUTPUT"
 
