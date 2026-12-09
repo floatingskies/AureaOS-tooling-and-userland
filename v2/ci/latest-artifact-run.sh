@@ -19,7 +19,7 @@ set -euo pipefail
 REPO="${GITHUB_REPOSITORY:-}"
 WORKFLOW=""
 ARTIFACT=""
-LIMIT=20
+LIMIT=100
 
 usage() {
     echo "usage: $0 [--workflow <file>] --artifact <name-prefix> [--repo owner/name] [--limit N]" >&2
@@ -57,8 +57,10 @@ while IFS= read -r r; do
         printf '%s\n' "$r"
         exit 0
     fi
-done < <(gh run list --repo "$REPO" ${WF_ARGS[@]+"${WF_ARGS[@]}"} --status success \
+# No --status filter: a run can end red (a later stage failed) and still hold a
+# good artifact, and the pipeline's repo job is exactly that case.
+done < <(gh run list --repo "$REPO" ${WF_ARGS[@]+"${WF_ARGS[@]}"} \
            --limit "$LIMIT" --json databaseId --jq '.[].databaseId' || true)
 
-echo "no successful run has an artifact starting with '$ARTIFACT'" >&2
+echo "no run has an artifact starting with '$ARTIFACT'" >&2
 exit 1
