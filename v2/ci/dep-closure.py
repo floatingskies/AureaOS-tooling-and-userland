@@ -16,7 +16,10 @@ import os
 import re
 import sys
 
-FIELD = re.compile(r"^(Depends|Pre-Depends):(.*)$", re.M | re.S)
+# One field header, matched per line. Do NOT use re.S here: a greedy `.*`
+# then swallows the rest of the stanza, so Description prose and later field
+# names were read as package names.
+FIELD = re.compile(r"^(Depends|Pre-Depends):(.*)$")
 NAME = re.compile(r"^([A-Za-z0-9][A-Za-z0-9+.-]*)((?::[A-Za-z0-9]+)*)")
 ENTRY = re.compile(
     r"^([A-Za-z0-9][A-Za-z0-9+.-]*(?::[A-Za-z0-9]+)?(?:\s*\([^)]*\))?"
@@ -69,8 +72,22 @@ def load_index(path):
         if not m:
             continue
         deps = set()
-        for fm in FIELD.finditer(stanza):
-            deps.update(split_deps(fm.group(2)))
+        field = None
+        for line in stanza.splitlines():
+            # A continuation line starts with a space or a tab and belongs to
+            # the field above it.
+            if line[:1] in (" ", "\t"):
+                if field is not None:
+                    field += " " + line.strip()
+                continue
+            if field is not None:
+                deps.update(split_deps(field))
+                field = None
+            fm = FIELD.match(line)
+            if fm:
+                field = fm.group(2)
+        if field is not None:
+            deps.update(split_deps(field))
         index[m.group(1).strip()] = deps
     return index
 
