@@ -1,5 +1,5 @@
 #! /bin/bash
-# Boot an AureaOS ISO in QEMU under UEFI (OVMF) and dump the serial console.
+# Boot an Arcana Linux ISO in QEMU under UEFI (OVMF) and dump the serial console.
 #
 #   ./iso-v2/qemu-test.sh [iso] [timeout_seconds]
 #

@@ -453,16 +453,16 @@ jobs:
             grep -qE "^[[:space:]]*-[[:space:]]+${step}$" "$S" \
               || { echo "::error::settings.conf has no '$step' step"; exit 1; }
           done
-          grep -q 'branding: aureaos' "$S" || { echo "::error::wrong branding"; exit 1; }
-          [ -f iso-v2/config/calamares/branding/aureaos/branding.desc ] \
+          grep -q 'branding: arcana' "$S" || { echo "::error::wrong branding"; exit 1; }
+          [ -f iso-v2/config/calamares/branding/arcana/branding.desc ] \
             || { echo "::error::branding.desc missing"; exit 1; }
-          grep -q 'componentName: aureaos' iso-v2/config/calamares/branding/aureaos/branding.desc \
-            || { echo "::error::branding componentName is not aureaos"; exit 1; }
-          grep -q 'productName:         AureaOS' iso-v2/config/calamares/branding/aureaos/branding.desc \
-            || { echo "::error::Calamares product name is not AureaOS"; exit 1; }
+          grep -q 'componentName: arcana' iso-v2/config/calamares/branding/arcana/branding.desc \
+            || { echo "::error::branding componentName is not arcana"; exit 1; }
+          grep -q 'productName:         Arcana Linux' iso-v2/config/calamares/branding/arcana/branding.desc \
+            || { echo "::error::Calamares product name is not Arcana Linux"; exit 1; }
           # Red accent, not the old yellow.
-          grep -q '#02c6d4' iso-v2/config/calamares/branding/aureaos/branding.desc \
-            || { echo "::error::Calamares sidebar is not the logo cyan"; exit 1; }
+          grep -q '#c43147' iso-v2/config/calamares/branding/arcana/branding.desc \
+            || { echo "::error::Calamares sidebar is not the logo wine red"; exit 1; }
 
           # The CPU gate must be the FIRST exec step: before partition, so an
           # unsupported CPU is refused before any disk is touched.
@@ -490,9 +490,9 @@ jobs:
           grep -q 'initramfs' iso-v2/config/calamares/settings.conf \
             || { echo "::error::no initramfs step"; exit 1; }
           # The live user is removed, so the user page must forbid that name.
-          grep -q 'aurea' iso-v2/config/calamares/modules/users.conf \
+          grep -q 'arcana' iso-v2/config/calamares/modules/users.conf \
             || { echo "::error::users.conf does not forbid the live user name"; exit 1; }
-          grep -q 'username: aurea' iso-v2/config/calamares/modules/removeuser.conf \
+          grep -q 'username: arcana' iso-v2/config/calamares/modules/removeuser.conf \
             || { echo "::error::removeuser.conf does not name the live user"; exit 1; }
           # The target config script must exist and be staged.
           [ -x config/pika-target-config ] \
@@ -501,44 +501,44 @@ jobs:
             || { echo "::error::inner-build.sh does not stage pika-target-config"; exit 1; }
 
   # ---------------------------------------------------------------------
-  # AureaOS identity. The distro keeps the PikaOS packages but must not
+  # Arcana Linux identity. The distro keeps the PikaOS packages but must not
   # present PikaOS branding: the name, the logo, the wallpapers and the colours
-  # are AureaOS's own, and the wallpapers come from Debian's desktop-base.
+  # are Arcana Linux's own, and the wallpapers come from Debian's desktop-base.
   # ---------------------------------------------------------------------
   distro-identity:
-    name: AureaOS identity, logo colours, Debian wallpapers
+    name: Arcana Linux identity, logo colours, Debian wallpapers
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: os-release, ISO name and live user are AureaOS
+      - name: os-release, ISO name and live user are Arcana Linux
         run: |
           set -euo pipefail
-          grep -q 'DISTRO_NAME="AureaOS"' iso-v2/config/aureaos-port.sh \
-            || { echo "::error::os-release name is not AureaOS"; exit 1; }
-          grep -q 'DISTRO_ID="aureaos"' iso-v2/config/aureaos-port.sh \
-            || { echo "::error::os-release ID is not aureaos"; exit 1; }
-          grep -q 'ISO_DISTNAME="AureaOS"' iso-v2/info.sh \
-            || { echo "::error::ISO name is not AureaOS"; exit 1; }
-          grep -q 'LIVE_USER="aurea"' iso-v2/info.sh \
-            || { echo "::error::live user is not aurea"; exit 1; }
-          grep -q 'LIVE_HOSTNAME="aureaos"' iso-v2/info.sh \
-            || { echo "::error::live hostname is not aureaos"; exit 1; }
-          grep -q 'AureaOS Live' iso-v2/data/grub/grub.cfg \
-            || { echo "::error::GRUB menu does not say AureaOS"; exit 1; }
+          grep -q 'DISTRO_NAME="Arcana Linux"' iso-v2/config/arcana-port.sh \
+            || { echo "::error::os-release name is not Arcana Linux"; exit 1; }
+          grep -q 'DISTRO_ID="arcana"' iso-v2/config/arcana-port.sh \
+            || { echo "::error::os-release ID is not arcana"; exit 1; }
+          grep -q 'ISO_DISTNAME="Arcana Linux"' iso-v2/info.sh \
+            || { echo "::error::ISO name is not Arcana Linux"; exit 1; }
+          grep -q 'LIVE_USER="arcana"' iso-v2/info.sh \
+            || { echo "::error::live user is not arcana"; exit 1; }
+          grep -q 'LIVE_HOSTNAME="arcana"' iso-v2/info.sh \
+            || { echo "::error::live hostname is not arcana"; exit 1; }
+          grep -q 'Arcana Linux Live' iso-v2/data/grub/grub.cfg \
+            || { echo "::error::GRUB menu does not say Arcana Linux"; exit 1; }
 
       - name: PikaOS branding is removed, the packages stay
         run: |
           set -euo pipefail
           # The port script must delete the PikaOS artwork...
           for f in pika-logo.png pika-logo.svg; do
-            grep -q "$f" iso-v2/config/aureaos-port.sh \
-              || { echo "::error::aureaos-port.sh does not remove $f"; exit 1; }
+            grep -q "$f" iso-v2/config/arcana-port.sh \
+              || { echo "::error::arcana-port.sh does not remove $f"; exit 1; }
           done
-          grep -q 'wallpapers/pikaos' iso-v2/config/aureaos-port.sh \
-            || { echo "::error::aureaos-port.sh does not remove the PikaOS wallpaper"; exit 1; }
-          grep -q 'plymouth/themes/pikaos' iso-v2/config/aureaos-port.sh \
-            || { echo "::error::aureaos-port.sh does not remove the PikaOS plymouth theme"; exit 1; }
+          grep -q 'wallpapers/pikaos' iso-v2/config/arcana-port.sh \
+            || { echo "::error::arcana-port.sh does not remove the PikaOS wallpaper"; exit 1; }
+          grep -q 'plymouth/themes/pikaos' iso-v2/config/arcana-port.sh \
+            || { echo "::error::arcana-port.sh does not remove the PikaOS plymouth theme"; exit 1; }
           # ...while the PikaOS packages stay in the recipe.
           grep -q 'pika-wallpapers' iso-v2/info.sh \
             || { echo "::error::the PikaOS packages were dropped from the recipe"; exit 1; }
@@ -548,24 +548,24 @@ jobs:
       - name: Logo colours and the wallpaper set
         run: |
           set -euo pipefail
-          [ -f iso-v2/config/aureaos/AureaOS.colors ] \
-            || { echo "::error::AureaOS.colors missing"; exit 1; }
-          grep -q 'ColorScheme=AureaOS' iso-v2/config/aureaos/AureaOS.colors \
+          [ -f iso-v2/config/arcana/Arcana.colors ] \
+            || { echo "::error::Arcana.colors missing"; exit 1; }
+          grep -q 'ColorScheme=Arcana Linux' iso-v2/config/arcana/Arcana.colors \
             || { echo "::error::colour scheme name is wrong"; exit 1; }
-          grep -q '2,198,212' iso-v2/config/aureaos/AureaOS.colors \
-            || { echo "::error::colour scheme has no logo cyan accent"; exit 1; }
-          if grep -q '61,174,233' iso-v2/config/aureaos/AureaOS.colors; then
+          grep -q '196,49,71' iso-v2/config/arcana/Arcana.colors \
+            || { echo "::error::colour scheme has no logo wine red accent"; exit 1; }
+          if grep -q '61,174,233' iso-v2/config/arcana/Arcana.colors; then
             echo "::error::the blue Breeze accent is still in the scheme"
             exit 1
           fi
-          grep -q 'AccentColor=2,198,212' iso-v2/config/aureaos/kdeglobals \
-            || { echo "::error::kdeglobals accent is not the logo cyan"; exit 1; }
-          grep -q 'LookAndFeelPackage=org.aureaos.desktop' iso-v2/config/aureaos/kdeglobals \
-            || { echo "::error::kdeglobals does not use the AureaOS look-and-feel"; exit 1; }
+          grep -q 'AccentColor=196,49,71' iso-v2/config/arcana/kdeglobals \
+            || { echo "::error::kdeglobals accent is not the logo wine red"; exit 1; }
+          grep -q 'LookAndFeelPackage=org.arcana.desktop' iso-v2/config/arcana/kdeglobals \
+            || { echo "::error::kdeglobals does not use the Arcana Linux look-and-feel"; exit 1; }
           # The default wallpaper is one of the distro's own images.
-          grep -q 'wallpapers/AureaOS-' \
-            iso-v2/config/aureaos/look-and-feel/org.aureaos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js \
-            || { echo "::error::default wallpaper is not an AureaOS wallpaper"; exit 1; }
+          grep -q 'wallpapers/Arcana-' \
+            iso-v2/config/arcana/look-and-feel/org.arcana.desktop/contents/layouts/org.kde.plasma.desktop-layout.js \
+            || { echo "::error::default wallpaper is not an Arcana Linux wallpaper"; exit 1; }
           # Debian's desktop-base is installed too, so the swirl themes (with
           # and without the wordmark) are in the chooser.
           grep -q 'desktop-base' iso-v2/info.sh \
@@ -583,20 +583,20 @@ jobs:
           [ "$n" -gt 0 ] || { echo "::error::wallpapers/ has no images"; exit 1; }
           echo "$n wallpaper image(s)"
           # One writer: the artwork package builds every wallpaper file.
-          pkg=v2/local/aureaos-desktop-base/build.sh
-          grep -q 'usr/share/wallpapers/AureaOS' "$pkg" \
+          pkg=v2/local/arcana-desktop-base/build.sh
+          grep -q 'usr/share/wallpapers/Arcana' "$pkg" \
             || { echo "::error::$pkg does not create wallpaper packages"; exit 1; }
-          grep -q 'backgrounds/AureaOS' "$pkg" \
+          grep -q 'backgrounds/Arcana' "$pkg" \
             || { echo "::error::$pkg does not install the plain files"; exit 1; }
-          grep -q 'aureaos-desktop-base' iso-v2/info.sh \
+          grep -q 'arcana-desktop-base' iso-v2/info.sh \
             || { echo "::error::the artwork package is not in the ISO recipe"; exit 1; }
-          if grep -qE 'install .*(backgrounds/AureaOS|wallpapers/AureaOS-)' iso-v2/config/aureaos-port.sh; then
-            echo "::error::aureaos-port.sh installs artwork that aureaos-desktop-base owns"
+          if grep -qE 'install .*(backgrounds/Arcana|wallpapers/Arcana-)' iso-v2/config/arcana-port.sh; then
+            echo "::error::arcana-port.sh installs artwork that arcana-desktop-base owns"
             exit 1
           fi
           # The default wallpaper is the late-morning / evening pair.
-          layout=iso-v2/config/aureaos/look-and-feel/org.aureaos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
-          grep -q 'wallpapers/AureaOS-late-morning"' "$layout" \
+          layout=iso-v2/config/arcana/look-and-feel/org.arcana.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
+          grep -q 'wallpapers/Arcana-late-morning"' "$layout" \
             || { echo "::error::default wallpaper is not the late-morning / evening pair"; exit 1; }
           grep -q 'writeConfig("DynamicMode", 1)' "$layout" \
             || { echo "::error::the default wallpaper does not switch by time of day"; exit 1; }
@@ -610,12 +610,12 @@ jobs:
       - name: The logo is staged and used
         run: |
           set -euo pipefail
-          [ -f branding/AureaOS.png ] || { echo "::error::branding/AureaOS.png missing"; exit 1; }
-          grep -q 'branding/AureaOS.png' iso-v2/inner-build.sh \
-            || { echo "::error::inner-build.sh does not stage the AureaOS logo"; exit 1; }
-          grep -q 'aureaos-port.sh' iso-v2/inner-build.sh \
-            || { echo "::error::inner-build.sh does not run aureaos-port.sh"; exit 1; }
-          [ -f iso-v2/config/aureaos/plymouth/aureaos.script ] \
+          [ -f branding/Arcana.png ] || { echo "::error::branding/Arcana.png missing"; exit 1; }
+          grep -q 'branding/Arcana.png' iso-v2/inner-build.sh \
+            || { echo "::error::inner-build.sh does not stage the Arcana Linux logo"; exit 1; }
+          grep -q 'arcana-port.sh' iso-v2/inner-build.sh \
+            || { echo "::error::inner-build.sh does not run arcana-port.sh"; exit 1; }
+          [ -f iso-v2/config/arcana/plymouth/arcana.script ] \
             || { echo "::error::plymouth theme missing"; exit 1; }
 
   # ---------------------------------------------------------------------
@@ -630,17 +630,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: fastfetch uses the AureaOS banner
+      - name: fastfetch uses the Arcana Linux banner
         run: |
           set -euo pipefail
-          d=iso-v2/config/aureaos/fastfetch
+          d=iso-v2/config/arcana/fastfetch
           [ -s "$d/config.jsonc" ] || { echo "::error::$d/config.jsonc is missing"; exit 1; }
           [ -s "$d/logo.txt" ]     || { echo "::error::$d/logo.txt is missing"; exit 1; }
-          grep -q '/usr/share/aureaos/fastfetch/logo.txt' "$d/config.jsonc" \
-            || { echo "::error::fastfetch config does not point at the AureaOS logo"; exit 1; }
-          grep -qi 'aureaos' "$d/logo.txt" \
-            || { echo "::error::the fastfetch logo does not say AureaOS"; exit 1; }
-          grep -q 'aureaos-desktop-base' iso-v2/info.sh \
+          grep -q '/usr/share/arcana/fastfetch/logo.txt' "$d/config.jsonc" \
+            || { echo "::error::fastfetch config does not point at the Arcana Linux logo"; exit 1; }
+          grep -qi 'arcana' "$d/logo.txt" \
+            || { echo "::error::the fastfetch logo does not say Arcana Linux"; exit 1; }
+          grep -q 'arcana-desktop-base' iso-v2/info.sh \
             || { echo "::error::the artwork package, which ships the banner, is not in the recipe"; exit 1; }
           echo "fastfetch branded"
 
@@ -648,24 +648,24 @@ jobs:
         run: |
           set -euo pipefail
           v2/build-local.sh --out /tmp/debs
-          deb="$(ls /tmp/debs/aureaos-desktop-base_*.deb | head -1)"
+          deb="$(ls /tmp/debs/arcana-desktop-base_*.deb | head -1)"
           dpkg-deb --info "$deb"
           dpkg-deb --fsys-tarfile "$deb" | tar -t > /tmp/contents.txt
-          for f in ./usr/share/pixmaps/aureaos-logo.png \
-                   ./usr/share/backgrounds/AureaOS/late-morning.png \
-                   ./usr/share/backgrounds/AureaOS/evening.png \
-                   ./usr/share/wallpapers/AureaOS-late-morning/metadata.json \
-                   ./usr/share/wallpapers/AureaOS-late-morning/contents/images_dark/late-morning.png \
-                   ./usr/share/color-schemes/AureaOS.colors \
-                   ./usr/share/plymouth/themes/aureaos/aureaos.plymouth \
-                   ./usr/share/plymouth/themes/aureaos/logo.png \
-                   ./usr/share/plasma/look-and-feel/org.aureaos.desktop/metadata.json \
+          for f in ./usr/share/pixmaps/arcana-logo.png \
+                   ./usr/share/backgrounds/Arcana/late-morning.png \
+                   ./usr/share/backgrounds/Arcana/evening.png \
+                   ./usr/share/wallpapers/Arcana-late-morning/metadata.json \
+                   ./usr/share/wallpapers/Arcana-late-morning/contents/images_dark/late-morning.png \
+                   ./usr/share/color-schemes/Arcana.colors \
+                   ./usr/share/plymouth/themes/arcana/arcana.plymouth \
+                   ./usr/share/plymouth/themes/arcana/logo.png \
+                   ./usr/share/plasma/look-and-feel/org.arcana.desktop/metadata.json \
                    ./etc/fastfetch/config.jsonc \
-                   ./usr/share/aureaos/fastfetch/logo.txt; do
+                   ./usr/share/arcana/fastfetch/logo.txt; do
             grep -qxF "$f" /tmp/contents.txt \
               || { echo "::error::$f is missing from the package"; exit 1; }
           done
-          echo "aureaos-desktop-base carries every expected file"
+          echo "arcana-desktop-base carries every expected file"
 
   installer-paths:
     name: installer handles disk paths with spaces

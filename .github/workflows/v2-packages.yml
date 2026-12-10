@@ -148,7 +148,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "selected $total package(s) in $nchunks chunk(s) of <=$CHUNK"
 
-  # The in-tree packages (v2/local/): AureaOS's own artwork and identity
+  # The in-tree packages (v2/local/): Arcana Linux's own artwork and identity
   # packages. They have no upstream repo to clone, so they do not go through
   # pkg-build.sh. The artifact name starts with v2-debs- on purpose: the repo
   # index, the release and Pages all collect that pattern, so an in-tree

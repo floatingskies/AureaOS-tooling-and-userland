@@ -1,0 +1,21 @@
+# Arcana Linux :: system-wide KDE defaults
+#
+# ColorScheme points at /usr/share/color-schemes/Arcana.colors, a Breeze Dark
+# scheme with the colours of the Arcana Linux logo: wine red accent, pale
+# yellow links.
+# AccentColor is the Plasma 6 accent override, so selections, focus rings and
+# sliders are wine red everywhere.
+#
+# LookAndFeelPackage is Arcana Linux's own package: it sets the Debian swirl
+# wallpaper (FuturePrototype, no wordmark) for new users.
+[General]
+ColorScheme=Arcana Linux
+AccentColor=196,49,71
+BrowserApplication=firefox-esr.desktop
+XftAntialias=true
+XftHintStyle=hintslight
+XftSubPixel=rgb
+
+[KDE]
+LookAndFeelPackage=org.arcana.desktop
+SingleClick=false

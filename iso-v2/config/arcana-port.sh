@@ -1,18 +1,18 @@
 #! /bin/bash
-# AureaOS :: live-session customisation and distribution identity.
+# Arcana Linux :: live-session customisation and distribution identity.
 #
 # Runs inside the chroot right after the package install (see
 # iso-v2/inner-build.sh).
 #
-# AureaOS keeps the PikaOS packages -- pikman, the themes, the tools -- but
+# Arcana Linux keeps the PikaOS packages -- pikman, the themes, the tools -- but
 # does not present PikaOS branding. The name, the logo, the wallpapers and the
-# colours are AureaOS's own:
+# colours are Arcana Linux's own:
 #
-#   * os-release says AureaOS
+#   * os-release says Arcana Linux
 #   * the PikaOS logo, wallpapers and plymouth theme are removed from the
 #     image (the packages that shipped them stay installed)
 #   * the colour scheme, the look-and-feel, the wallpapers, the plymouth theme
-#     and the fastfetch banner come from the aureaos-desktop-base package, which
+#     and the fastfetch banner come from the arcana-desktop-base package, which
 #     is installed with the base system. That package is the single source of
 #     truth for those files: this script does not write them a second time.
 #   * Debian's desktop-base stays installed too, so its themes are still
@@ -20,13 +20,13 @@
 #
 # Licensing note: the PikaOS packages installed here are upstream works under
 # their own licences (mostly GPL-3.0). Rebranding the derivative does not remove
-# any obligation: /usr/share/doc/aureaos/copyright keeps the upstream notices,
+# any obligation: /usr/share/doc/arcana/copyright keeps the upstream notices,
 # and the GPL text is installed on the image.
 set -euo pipefail
 
-DISTRO_ID="aureaos"
-DISTRO_NAME="AureaOS"
-DISTRO_CODENAME="aurea"
+DISTRO_ID="arcana"
+DISTRO_NAME="Arcana Linux"
+DISTRO_CODENAME="arcana"
 DISTRO_VERSION="1.0"
 
 log() { printf '\033[1;34m==> %s\033[0m\n' "$*"; }
@@ -34,8 +34,8 @@ log() { printf '\033[1;34m==> %s\033[0m\n' "$*"; }
 # The artwork and the desktop defaults are package files. If the package is
 # missing, say so once instead of writing half of them by hand: two writers for
 # the same paths is how the image and the package drift apart.
-if ! dpkg -s aureaos-desktop-base >/dev/null 2>&1; then
-    log "WARNING: aureaos-desktop-base is not installed; the logo, wallpapers,"
+if ! dpkg -s arcana-desktop-base >/dev/null 2>&1; then
+    log "WARNING: arcana-desktop-base is not installed; the logo, wallpapers,"
     log "WARNING: KDE defaults and fastfetch banner will be missing"
 fi
 
@@ -54,8 +54,8 @@ VERSION_CODENAME=$DISTRO_CODENAME
 HOME_URL="https://github.com/floatingskies/pikaos-v2"
 SUPPORT_URL="https://github.com/floatingskies/pikaos-v2/issues"
 BUG_REPORT_URL="https://github.com/floatingskies/pikaos-v2/issues"
-ANSI_COLOR="1;36"
-LOGO=aureaos-logo
+ANSI_COLOR="1;31"
+LOGO=arcana-logo
 EOF
 # On Debian /usr/lib/os-release already points at /etc/os-release, and ln
 # refuses when they are the same file -- which aborted the whole script.
@@ -64,17 +64,17 @@ EOF
 # ---------------------------------------------------------------------------
 # 2. logo
 # ---------------------------------------------------------------------------
-# The logo file comes from aureaos-desktop-base. KDE's About/system-info reads
+# The logo file comes from arcana-desktop-base. KDE's About/system-info reads
 # the distributor logo from kcm_aboutrc.
 mkdir -p /etc/xdg/kcm
 cat > /etc/xdg/kcm/kcm_aboutrc <<'KCMEOF'
 [About]
-distributorLogo=/usr/share/pixmaps/aureaos-logo.png
+distributorLogo=/usr/share/pixmaps/arcana-logo.png
 KCMEOF
 for f in /etc/kdeglobals /etc/xdg/kdeglobals; do
     [ -f "$f" ] || continue
     if grep -q '^\[KDE\]' "$f"; then
-        sed -i '/^\[KDE\]/a distributorLogo=/usr/share/pixmaps/aureaos-logo.png' "$f"
+        sed -i '/^\[KDE\]/a distributorLogo=/usr/share/pixmaps/arcana-logo.png' "$f"
     fi
 done
 
@@ -97,22 +97,22 @@ rm -f /etc/pikaos-release
 #
 # The colour scheme, the look-and-feel, kdeglobals and every wallpaper (plain
 # files, day/night XMLs and one Plasma wallpaper package per image) are files
-# of the aureaos-desktop-base package. It is installed with the base system, so
+# of the arcana-desktop-base package. It is installed with the base system, so
 # they are already on disk here. Nothing in this script writes them again:
 # one package, one code path, no chance of the two disagreeing.
 # ---------------------------------------------------------------------------
-log "KDE defaults and wallpapers come from aureaos-desktop-base"
+log "KDE defaults and wallpapers come from arcana-desktop-base"
 
 # ---------------------------------------------------------------------------
-# 5. plymouth: select the theme that aureaos-desktop-base installs
+# 5. plymouth: select the theme that arcana-desktop-base installs
 # ---------------------------------------------------------------------------
 if [ -d /usr/share/plymouth ]; then
-    log "selecting the AureaOS plymouth theme"
+    log "selecting the Arcana Linux plymouth theme"
     install -d /etc/plymouth
     if [ -f /etc/plymouth/plymouthd.conf ]; then
-        sed -i 's/^Theme=.*/Theme=aureaos/' /etc/plymouth/plymouthd.conf
+        sed -i 's/^Theme=.*/Theme=arcana/' /etc/plymouth/plymouthd.conf
     else
-        printf 'Theme=aureaos\n' > /etc/plymouth/plymouthd.conf
+        printf 'Theme=arcana\n' > /etc/plymouth/plymouthd.conf
     fi
     command -v update-plymouth >/dev/null 2>&1 && update-plymouth --text-only 2>/dev/null || true
 fi
@@ -120,9 +120,9 @@ fi
 # ---------------------------------------------------------------------------
 # 5b. fastfetch
 #
-# The banner config and the wordmark are files of aureaos-desktop-base, which
+# The banner config and the wordmark are files of arcana-desktop-base, which
 # installs /etc/fastfetch/config.jsonc, /etc/xdg/fastfetch/config.jsonc and
-# /usr/share/aureaos/fastfetch/logo.txt. Nothing to copy here.
+# /usr/share/arcana/fastfetch/logo.txt. Nothing to copy here.
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
@@ -132,10 +132,10 @@ fi
 # defaults Calamares writes.
 # ---------------------------------------------------------------------------
 install -d /etc/default/grub.d
-cat > /etc/default/grub.d/99-aureaos.cfg <<'EOF'
-# AureaOS: the logo cyan highlights the GRUB menu.
+cat > /etc/default/grub.d/99-arcana.cfg <<'EOF'
+# Arcana Linux: the logo wine red highlights the GRUB menu.
 GRUB_COLOR_NORMAL="light-gray/black"
-GRUB_COLOR_HIGHLIGHT="white/cyan"
+GRUB_COLOR_HIGHLIGHT="white/red"
 EOF
 
 # ---------------------------------------------------------------------------
@@ -148,8 +148,8 @@ EOF
 # ---------------------------------------------------------------------------
 log "apt configuration"
 install -d /etc/apt/apt.conf.d
-cat > /etc/apt/apt.conf.d/99-aureaos <<'EOF'
-// AureaOS live session.
+cat > /etc/apt/apt.conf.d/99-arcana <<'EOF'
+// Arcana Linux live session.
 APT::Install-Recommends "true";
 APT::Install-Suggests "false";
 APT::Get::Assume-Yes "true";
@@ -199,12 +199,12 @@ apt-get autoremove -y >/dev/null 2>&1 || true
 # 9. licence notices
 # ---------------------------------------------------------------------------
 log "licence notices"
-install -d /usr/share/doc/aureaos
-cat > /usr/share/doc/aureaos/copyright <<'EOF'
-AureaOS
+install -d /usr/share/doc/arcana
+cat > /usr/share/doc/arcana/copyright <<'EOF'
+Arcana Linux
 ========
 
-AureaOS is a community distribution built on Debian sid. It ships packages
+Arcana Linux is a community distribution built on Debian sid. It ships packages
 rebuilt from git.pika-os.com under their original names and licences; renaming
 the distribution does not change those licences or remove any obligation.
 
@@ -235,14 +235,14 @@ papirus-colors
   Copyright: 2021 Alexey Varfolomeev; debian/* 2022 Erich Eickmeyer
   License: GPL-3
 
-AureaOS artwork
+Arcana Linux artwork
 ----------------
-The logo and the colour scheme under /usr/share/aureaos are AureaOS's own
+The logo and the colour scheme under /usr/share/arcana are Arcana Linux's own
 and are covered by this project's licence.
 
-The wallpapers in /usr/share/backgrounds/AureaOS and the matching KDE
+The wallpapers in /usr/share/backgrounds/Arcana and the matching KDE
 wallpaper packages were supplied by the distributor. Their licence is not
 recorded here; check with the distributor before redistributing them.
 EOF
 
-log "AureaOS customisation done"
+log "Arcana Linux customisation done"

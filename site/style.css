@@ -1,17 +1,17 @@
-/* AureaOS website.
-   Dark, cyan accent, large type and wide cards: the shape people expect from a
-   modern distribution site, in the colours the image actually uses. */
+/* Arcana Linux website.
+   Dark, wine red accent, large type and wide cards: the shape people expect
+   from a modern distribution site, in the colours the image actually uses. */
 
 :root {
-  --bg: #0b1112;
-  --bg-soft: #10191b;
-  --card: #142023;
-  --line: #1e3033;
-  --text: #eef4f5;
-  --muted: #9fb3b6;
-  --accent: #02c6d4;
-  --accent-soft: #8ee9f0;
-  --good: #02c6d4;
+  --bg: #0d0a0b;
+  --bg-soft: #141011;
+  --card: #1b1315;
+  --line: #33222a;
+  --text: #f5eeee;
+  --muted: #b8a6a9;
+  --accent: #c43147;
+  --accent-soft: #f0a3ae;
+  --good: #c43147;
   --bad: #ff7a6b;
   --radius: 16px;
   --max: 1140px;
@@ -86,7 +86,7 @@ h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 700; }
   padding: .8rem 1.25rem;
   border-radius: 999px;
   background: var(--accent);
-  color: #04191b;
+  color: #160a0c;
   font-weight: 750;
   font-size: .95rem;
   border: 1px solid transparent;
@@ -145,7 +145,7 @@ h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 700; }
 .hero-shot img {
   border-radius: 22px;
   border: 1px solid var(--line);
-  box-shadow: 0 30px 80px -30px rgba(2, 198, 212, .35);
+  box-shadow: 0 30px 80px -30px rgba(196, 49, 71, .4);
 }
 
 /* ---- marquee ------------------------------------------------------------ */
@@ -242,7 +242,7 @@ h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 700; }
 
 /* ---- terminal ----------------------------------------------------------- */
 .terminal {
-  background: #08100f;
+  background: #0d0708;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
@@ -271,7 +271,7 @@ h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 700; }
   overflow-x: auto;
   font-size: .82rem;
   line-height: 1.7;
-  color: #b9e9ee;
+  color: #f0d3d7;
   font-family: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
 }
 
@@ -325,7 +325,7 @@ h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 700; }
 
 .card.bad { border-color: #3a2422; }
 .card.bad h3 { color: var(--bad); }
-.card.good { border-color: #0c4a50; background: linear-gradient(180deg, #0f2a2d, var(--card)); }
+.card.good { border-color: #4a1620; background: linear-gradient(180deg, #2a1015, var(--card)); }
 .card.good h3 { color: var(--accent-soft); }
 
 /* ---- scope: gaming, work, creative --------------------------------------- */
@@ -391,7 +391,7 @@ h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 700; }
   height: 28px;
   border-radius: 8px;
   background: var(--accent);
-  color: #04191b;
+  color: #160a0c;
   font-weight: 800;
   font-size: .8rem;
 }
@@ -453,7 +453,7 @@ footer nav a:hover { color: var(--text); }
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
   font-size: .78rem;
-  color: #74898c;
+  color: #9b8488;
 }
 
 /* ---- small screens ------------------------------------------------------- */

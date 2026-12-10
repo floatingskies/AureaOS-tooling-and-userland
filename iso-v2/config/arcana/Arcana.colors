@@ -7,15 +7,16 @@
 # SPDX-FileCopyrightText: Thomas Duckworth <tduck973564@gmail.com>
 # SPDX-License-Identifier: LGPL-2.0-or-later
 #
-# AureaOS: Breeze Dark with the colours of the AureaOS logo.
+# Arcana Linux: Breeze Dark with the colours of the Arcana Linux logo.
 #
-#   accent   cyan         #02c6d4   2,198,212
+#   accent   wine red     #c43147   196,49,71
 #   second   pale yellow  #fff48a   255,244,138
 #   ink      near-black   #1c1a17   28,26,23
 #
-# The cyan is the focus ring, the active text and the selection background.
-# The pale yellow is the link colour. Text on the cyan selection is the logo's
-# near-black, because white on cyan is too low in contrast to read.
+# The wine red is the focus ring, the active text and the selection
+# background. The pale yellow is the link colour. Text on the wine red
+# selection is the logo's near-black, because white on wine red is too low in
+# contrast to read.
 
 [ColorEffects:Disabled]
 Color=56,56,56
@@ -40,9 +41,9 @@ IntensityEffect=0
 [Colors:Button]
 BackgroundAlternate=30,87,116
 BackgroundNormal=41,44,48
-DecorationFocus=2,198,212
-DecorationHover=2,198,212
-ForegroundActive=2,198,212
+DecorationFocus=196,49,71
+DecorationHover=196,49,71
+ForegroundActive=196,49,71
 ForegroundInactive=161,169,177
 ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
@@ -54,9 +55,9 @@ ForegroundVisited=200,190,110
 [Colors:Complementary]
 BackgroundAlternate=30,87,116
 BackgroundNormal=32,35,38
-DecorationFocus=2,198,212
-DecorationHover=2,198,212
-ForegroundActive=2,198,212
+DecorationFocus=196,49,71
+DecorationHover=196,49,71
+ForegroundActive=196,49,71
 ForegroundInactive=161,169,177
 ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
@@ -68,9 +69,9 @@ ForegroundVisited=200,190,110
 [Colors:Header]
 BackgroundAlternate=32,35,38
 BackgroundNormal=41,44,48
-DecorationFocus=2,198,212
-DecorationHover=2,198,212
-ForegroundActive=2,198,212
+DecorationFocus=196,49,71
+DecorationHover=196,49,71
+ForegroundActive=196,49,71
 ForegroundInactive=161,169,177
 ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
@@ -82,9 +83,9 @@ ForegroundVisited=200,190,110
 [Colors:Header][Inactive]
 BackgroundAlternate=41,44,48
 BackgroundNormal=32,35,38
-DecorationFocus=2,198,212
-DecorationHover=2,198,212
-ForegroundActive=2,198,212
+DecorationFocus=196,49,71
+DecorationHover=196,49,71
+ForegroundActive=196,49,71
 ForegroundInactive=161,169,177
 ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
@@ -95,9 +96,9 @@ ForegroundVisited=200,190,110
 
 [Colors:Selection]
 BackgroundAlternate=0,150,160
-BackgroundNormal=2,198,212
-DecorationFocus=2,198,212
-DecorationHover=2,198,212
+BackgroundNormal=196,49,71
+DecorationFocus=196,49,71
+DecorationHover=196,49,71
 ForegroundActive=28,26,23
 ForegroundInactive=60,60,55
 ForegroundLink=90,70,0
@@ -110,9 +111,9 @@ ForegroundVisited=70,60,0
 [Colors:Tooltip]
 BackgroundAlternate=32,35,38
 BackgroundNormal=41,44,48
-DecorationFocus=2,198,212
-DecorationHover=2,198,212
-ForegroundActive=2,198,212
+DecorationFocus=196,49,71
+DecorationHover=196,49,71
+ForegroundActive=196,49,71
 ForegroundInactive=161,169,177
 ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
@@ -124,9 +125,9 @@ ForegroundVisited=200,190,110
 [Colors:View]
 BackgroundAlternate=29,31,34
 BackgroundNormal=20,22,24
-DecorationFocus=2,198,212
-DecorationHover=2,198,212
-ForegroundActive=2,198,212
+DecorationFocus=196,49,71
+DecorationHover=196,49,71
+ForegroundActive=196,49,71
 ForegroundInactive=161,169,177
 ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
@@ -138,9 +139,9 @@ ForegroundVisited=200,190,110
 [Colors:Window]
 BackgroundAlternate=41,44,48
 BackgroundNormal=32,35,38
-DecorationFocus=2,198,212
-DecorationHover=2,198,212
-ForegroundActive=2,198,212
+DecorationFocus=196,49,71
+DecorationHover=196,49,71
+ForegroundActive=196,49,71
 ForegroundInactive=161,169,177
 ForegroundLink=255,244,138
 ForegroundNegative=218,68,83
@@ -150,8 +151,8 @@ ForegroundPositive=39,174,96
 ForegroundVisited=200,190,110
 
 [General]
-ColorScheme=AureaOS
-Name=AureaOS Dark
+ColorScheme=Arcana Linux
+Name=Arcana Linux Dark
 shadeSortColumn=true
 
 [KDE]

@@ -141,9 +141,9 @@ jobs:
             {
               echo '<!doctype html>'
               echo '<html lang="en"><head><meta charset="utf-8">'
-              echo '<title>AureaOS package repository</title></head><body>'
-              echo '<h1>AureaOS</h1>'
-              echo '<p>The AureaOS package repository, built for x86-64-v2 systems.</p>'
+              echo '<title>Arcana Linux package repository</title></head><body>'
+              echo '<h1>Arcana Linux</h1>'
+              echo '<p>The Arcana Linux package repository, built for x86-64-v2 systems.</p>'
               echo "<pre><code>deb [trusted=yes] $site ./</code></pre>"
               echo '<p><a href="Packages">Packages</a> &middot; <a href="Release">Release</a></p>'
               echo '</body></html>'

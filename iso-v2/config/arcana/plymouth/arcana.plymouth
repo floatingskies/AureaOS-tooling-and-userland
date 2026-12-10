@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Arcana Linux
+Description=Arcana Linux boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/arcana
+ScriptFile=/usr/share/plymouth/themes/arcana/arcana.script

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build every in-tree AureaOS package into one pool.
+# Build every in-tree Arcana Linux package into one pool.
 #
 #   v2/build-local.sh [--out DIR]
 #

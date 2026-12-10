@@ -1,12 +1,13 @@
-# AureaOS :: Calamares branding
+# Arcana Linux :: Calamares branding
 #
-# The logo is staged at build time from branding/AureaOS.png (see
+# The logo is staged at build time from branding/Arcana.png (see
 # iso-v2/inner-build.sh), so this file only names it.
 #
-# The colours come from the AureaOS logo: the sidebar is a near-black teal
-# with a cyan current step, and stylesheet.qss makes the default button cyan.
+# The colours come from the Arcana Linux logo: the sidebar is a near-black
+# wine, the current step is wine red, and stylesheet.qss makes the default
+# button wine red.
 ---
-componentName: aureaos
+componentName: arcana
 
 welcomeStyleCalamares: true
 welcomeExpandingLogo: true
@@ -15,13 +16,13 @@ windowSize: 860px,600px
 windowPlacement: center
 
 strings:
-    productName:         AureaOS
-    shortProductName:    AureaOS
+    productName:         Arcana Linux
+    shortProductName:    Arcana Linux
     version:             1.0
     shortVersion:        1.0
-    versionedName:       AureaOS 1.0 (x86-64-v2)
-    shortVersionedName:  AureaOS
-    bootloaderEntryName: AureaOS
+    versionedName:       Arcana Linux 1.0 (x86-64-v2)
+    shortVersionedName:  Arcana Linux
+    bootloaderEntryName: Arcana Linux
     productUrl:          https://github.com/floatingskies/pikaos-v2
     supportUrl:          https://github.com/floatingskies/pikaos-v2/issues
     knownIssuesUrl:      https://github.com/floatingskies/pikaos-v2/issues
@@ -37,7 +38,7 @@ images:
     productWelcome:      "logo.png"
 
 style:
-    SidebarBackground:        "#0d1416"
+    SidebarBackground:        "#150c0e"
     SidebarText:              "#ffffff"
     SidebarTextCurrent:       "#1c1a17"
-    SidebarBackgroundCurrent: "#02c6d4"
+    SidebarBackgroundCurrent: "#c43147"

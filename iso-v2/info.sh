@@ -1,5 +1,5 @@
 #! /bin/bash
-# Common variables for the AureaOS live ISO build.
+# Common variables for the Arcana Linux live ISO build.
 #
 # Method adapted from PikaOS images/live-iso-kde (git.pika-os.com):
 #   UEFI-only, mksquashfs zstd-22, xorriso appended GPT EFI partition.
@@ -10,21 +10,23 @@
 HERE="${HERE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 ROOT="${ROOT:-$(cd "$HERE/.." && pwd)}"
 
-export ISO_DISTNAME="AureaOS"
+export ISO_DISTNAME="Arcana Linux"
+# ISO_IMAGE is a file name, so it uses a slug without spaces.
+export ISO_SLUG="Arcana"
 export ISO_DESKTOP="KDE"
 export ISO_ARCH="amd64"
 export ISO_RELEASE="1.0"
 export ISO_PATCH="1"
 ISO_DATE="$(date +%y.%m.%d)"
 export ISO_DATE
-export ISO_LABEL="AUREA $ISO_DATE $ISO_PATCH"
-ISO_IMAGE="$ISO_DISTNAME-$ISO_DESKTOP-$ISO_RELEASE-$ISO_ARCH-$(date +%F)-$ISO_PATCH"
+export ISO_LABEL="ARCANA $ISO_DATE $ISO_PATCH"
+ISO_IMAGE="$ISO_SLUG-$ISO_DESKTOP-$ISO_RELEASE-$ISO_ARCH-$(date +%F)-$ISO_PATCH"
 export ISO_IMAGE
 
-export LIVE_HOSTNAME="aureaos"
-export LIVE_USER="aurea"
+export LIVE_HOSTNAME="arcana"
+export LIVE_USER="arcana"
 export LIVE_UID=1001
-export LIVE_GECOS="AureaOS Live User"
+export LIVE_GECOS="Arcana Linux Live User"
 
 export BUILD="$HERE/build"
 export ROOTFS="$BUILD/rootfs"
@@ -40,9 +42,9 @@ export ISO_KERNEL="${ISO_KERNEL:-}"
 # Packages installed into the live rootfs. Base = Debian sid (baseline x86-64,
 # v2-safe). PikaOS-specific packages come from the local v2 repo. Desktop
 # packages are appended depending on MODE.
-# aureaos-desktop-base (from the v2 repo) carries the logo, the wallpapers, the
+# arcana-desktop-base (from the v2 repo) carries the logo, the wallpapers, the
 # KDE defaults, the plymouth theme and the fastfetch banner. It is in the base
-# set, not only in the desktop set, because aureaos-port.sh no longer writes
+# set, not only in the desktop set, because arcana-port.sh no longer writes
 # those files itself: the package is the one writer, for both recipes.
 export BASE_PKGS="
 systemd systemd-sysv init udev dbus
@@ -57,7 +59,7 @@ initramfs-tools
 busybox
 lvm2 libdevmapper1.02.1 libdevmapper-event1.02.1 binutils console-data lz4
 live-boot live-boot-initramfs-tools
-aureaos-desktop-base
+arcana-desktop-base
 "
 
 export FIRMWARE_PKGS="

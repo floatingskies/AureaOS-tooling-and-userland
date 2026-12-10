@@ -1,7 +1,7 @@
-// AureaOS :: default Plasma desktop layout
+// Arcana Linux :: default Plasma desktop layout
 //
 // The default wallpaper is the late-morning / evening pair, installed by
-// the aureaos-desktop-base package as /usr/share/wallpapers/AureaOS-late-morning:
+// the arcana-desktop-base package as /usr/share/wallpapers/Arcana-late-morning:
 //
 //   contents/images/       late-morning.png   (light)
 //   contents/images_dark/  late-morning.png   (the evening image, dark)
@@ -18,6 +18,6 @@ var desktopsArray = desktopsForActivity(currentActivity());
 for (var j = 0; j < desktopsArray.length; j++) {
     desktopsArray[j].wallpaperPlugin = 'org.kde.image';
     desktopsArray[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/AureaOS-late-morning");
+    desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/Arcana-late-morning");
     desktopsArray[j].writeConfig("DynamicMode", 1);
 }

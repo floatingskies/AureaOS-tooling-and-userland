@@ -1,12 +1,12 @@
-/* AureaOS :: Calamares stylesheet
+/* Arcana Linux :: Calamares stylesheet
  *
  * Only the accent colour is changed. Calamares inherits the rest from the Qt
  * style, so the installer matches the Plasma session it was started from.
  */
 QPushButton:default {
-    background-color: #02c6d4;
+    background-color: #c43147;
     color: #1c1a17;
-    border: 1px solid #00a0ac;
+    border: 1px solid #8c1f2f;
     border-radius: 4px;
     padding: 6px 18px;
 }
@@ -17,5 +17,5 @@ QPushButton:default:disabled {
 }
 
 QProgressBar::chunk {
-    background-color: #02c6d4;
+    background-color: #c43147;
 }

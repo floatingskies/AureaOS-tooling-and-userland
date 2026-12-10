@@ -1,5 +1,5 @@
 #! /bin/bash
-# AureaOS live ISO pipeline. Runs INSIDE the privileged pika-iso-v2 container
+# Arcana Linux live ISO pipeline. Runs INSIDE the privileged pika-iso-v2 container
 # with the project root bind-mounted at /build. UEFI-only, GRUB2 + Debian
 # live-boot + xorriso, but the rootfs is built from Debian sid plus the local
 # x86-64-v2 PikaOS repo.
@@ -66,8 +66,8 @@ fi
 # The desktop artwork is now a package, and every recipe installs it. A repo
 # built before that package existed would make apt stop the whole install with
 # "Unable to locate package", so fail here with the real cause.
-grep -q '^Package: aureaos-desktop-base$' "$V2_REPO/Packages" 2>/dev/null \
-    || die "the v2 repo has no aureaos-desktop-base; run v2/build-local.sh (or the 'v2 package builds' workflow) first"
+grep -q '^Package: arcana-desktop-base$' "$V2_REPO/Packages" 2>/dev/null \
+    || die "the v2 repo has no arcana-desktop-base; run v2/build-local.sh (or the 'v2 package builds' workflow) first"
 
 # ---------------------------------------------------------------------------
 # 1. bootstrap a minimal Debian sid rootfs
@@ -119,8 +119,8 @@ EOF
 # Download each package into the cache that survives the build, and retry a
 # flaky mirror instead of failing after twenty minutes of work.
 install -d "$ROOTFS_PATH/etc/apt/apt.conf.d"
-cat > "$ROOTFS_PATH/etc/apt/apt.conf.d/00-aureaos-cache" <<'EOF'
-// AureaOS ISO build: reuse downloaded packages between builds.
+cat > "$ROOTFS_PATH/etc/apt/apt.conf.d/00-arcana-cache" <<'EOF'
+// Arcana Linux ISO build: reuse downloaded packages between builds.
 Dir::Cache::archives "/opt/aptcache/";
 Acquire::Retries "5";
 Acquire::http::Timeout "30";
@@ -164,9 +164,9 @@ install -d "$ROOTFS_PATH/usr/share/applications"
 cat > "$ROOTFS_PATH/usr/share/applications/pika-install-cli.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Install AureaOS (command line)
-Name[pt_BR]=Instalar AureaOS (linha de comando)
-Comment=Install AureaOS to your disk (x86-64-v2), text mode
+Name=Install Arcana Linux (command line)
+Name[pt_BR]=Instalar Arcana Linux (linha de comando)
+Comment=Install Arcana Linux to your disk (x86-64-v2), text mode
 Exec=pkexec /usr/bin/pika-install-cli
 Icon=drive-harddisk
 Terminal=true
@@ -184,8 +184,8 @@ EOF
 log "staging Calamares (/etc/calamares)"
 install -d "$ROOTFS_PATH/etc/calamares"
 cp -a "$HERE/config/calamares/." "$ROOTFS_PATH/etc/calamares/"
-install -Dm0644 "$ROOT/branding/AureaOS.png" \
-    "$ROOTFS_PATH/etc/calamares/branding/aureaos/logo.png"
+install -Dm0644 "$ROOT/branding/Arcana.png" \
+    "$ROOTFS_PATH/etc/calamares/branding/arcana/logo.png"
 
 log "staging the installer launcher"
 install -Dm0755 "$ROOT/config/pika-installer"        "$ROOTFS_PATH/usr/bin/pika-installer"
@@ -197,9 +197,9 @@ install -Dm0755 "$ROOT/config/pika-target-config"    "$ROOTFS_PATH/usr/bin/pika-
 cat > "$ROOTFS_PATH/usr/share/applications/pika-installer.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Install AureaOS
-Name[pt_BR]=Instalar AureaOS
-Comment=Install AureaOS on this computer (x86-64-v2)
+Name=Install Arcana Linux
+Name[pt_BR]=Instalar Arcana Linux
+Comment=Install Arcana Linux on this computer (x86-64-v2)
 Exec=/usr/bin/pika-installer
 Icon=calamares
 Terminal=false
@@ -213,8 +213,8 @@ install -d "$ROOTFS_PATH/etc/xdg/autostart"
 cat > "$ROOTFS_PATH/etc/xdg/autostart/pika-installer-prompt.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Install AureaOS
-Comment=Offer to install AureaOS
+Name=Install Arcana Linux
+Comment=Offer to install Arcana Linux
 Exec=/usr/bin/pika-installer-prompt
 Icon=calamares
 Terminal=false
@@ -251,10 +251,10 @@ chroot "$ROOTFS_PATH" /bin/bash /root/live-setup.sh || die "live-setup failed"
 
 # Distribution identity: os-release, apt behaviour, KDE debloat and the licence
 # notices. The artwork, the KDE defaults, the plymouth theme and the fastfetch
-# banner are files of the aureaos-desktop-base package, so nothing is staged
+# banner are files of the arcana-desktop-base package, so nothing is staged
 # here and nothing is copied twice: the package is the only writer.
-install -Dm0755 "$HERE/config/aureaos-port.sh" "$ROOTFS_PATH/root/aureaos-port.sh"
-chroot "$ROOTFS_PATH" /bin/bash /root/aureaos-port.sh || die "aureaos-port failed"
+install -Dm0755 "$HERE/config/arcana-port.sh" "$ROOTFS_PATH/root/arcana-port.sh"
+chroot "$ROOTFS_PATH" /bin/bash /root/arcana-port.sh || die "arcana-port failed"
 
 # Daily-driver defaults: zram, sysctls, journal cap, SDDM theme and the
 # services a desktop expects on first boot. Copied to the target by the
@@ -268,7 +268,7 @@ ISO_KERNEL="$(basename "$(ls "$ROOTFS_PATH"/boot/vmlinuz-* | head -1)" | sed 's/
 echo "kernel: $ISO_KERNEL"
 
 umount_all
-rm -rf "$ROOTFS_PATH$REPO_MNT" "$ROOTFS_PATH/root/live.env" "$ROOTFS_PATH/root/live-setup.sh" "$ROOTFS_PATH/root/aureaos-port.sh" "$ROOTFS_PATH/root/pika-qol.sh"
+rm -rf "$ROOTFS_PATH$REPO_MNT" "$ROOTFS_PATH/root/live.env" "$ROOTFS_PATH/root/live-setup.sh" "$ROOTFS_PATH/root/arcana-port.sh" "$ROOTFS_PATH/root/pika-qol.sh"
 
 # ---------------------------------------------------------------------------
 # 2d. slim the rootfs before it goes into the squashfs

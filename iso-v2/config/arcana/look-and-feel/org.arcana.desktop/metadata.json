@@ -3,14 +3,14 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "AureaOS"
+                "Name": "Arcana Linux"
             }
         ],
         "Category": "",
-        "Description": "AureaOS desktop defaults: Debian swirl wallpaper, red accents",
-        "Id": "org.aureaos.desktop",
+        "Description": "Arcana Linux desktop defaults: Debian swirl wallpaper, red accents",
+        "Id": "org.arcana.desktop",
         "License": "MIT",
-        "Name": "AureaOS",
+        "Name": "Arcana Linux",
         "Version": "1.0",
         "Website": "https://github.com/floatingskies/pikaos-v2"
     }

@@ -64,7 +64,7 @@ EOF
 echo "### live-setup: SDDM autologin + graphical target (KDE)"
 if [ -x /usr/bin/sddm ] || dpkg -s sddm >/dev/null 2>&1; then
     mkdir -p /etc/sddm.conf.d
-    cat > /etc/sddm.conf.d/10-aureaos-live.conf <<EOF
+    cat > /etc/sddm.conf.d/10-arcana-live.conf <<EOF
 [Autologin]
 User=$LIVE_USER
 Session=plasma
@@ -92,11 +92,11 @@ echo "### live-setup: regenerate initramfs (live-boot)"
 update-initramfs -c -k all
 
 echo "### live-setup: identity marker"
-cat > /etc/aureaos-release <<EOF
-AureaOS (x86-64-v2 live)
-ID=aureaos
+cat > /etc/arcana-release <<EOF
+Arcana Linux (x86-64-v2 live)
+ID=arcana
 ID_LIKE=debian
-PRETTY_NAME="AureaOS 1.0 KDE (x86-64-v2)"
+PRETTY_NAME="Arcana Linux 1.0 KDE (x86-64-v2)"
 VERSION_ID="1.0"
 HOME_URL="https://github.com/floatingskies/pikaos-v2"
 EOF

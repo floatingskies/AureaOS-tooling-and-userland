@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AureaOS — Debian, built for the PC you already own</title>
-<meta name="description" content="AureaOS is a Debian sid based desktop built for x86-64-v2 hardware. KDE Plasma, GRUB, our own package repository and no surprises.">
+<title>Arcana Linux — Debian, built for the PC you already own</title>
+<meta name="description" content="Arcana Linux is a Debian sid based desktop built for x86-64-v2 hardware. KDE Plasma, GRUB, our own package repository and no surprises.">
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,10 +13,10 @@
 <header class="nav">
   <a class="brand" href="#top">
     <img src="assets/logo.png" alt="" width="32" height="32">
-    <span>AureaOS</span>
+    <span>Arcana Linux</span>
   </a>
   <nav class="nav-links">
-    <a href="#why">Why AureaOS?</a>
+    <a href="#why">Why Arcana Linux?</a>
     <a href="#specs">Packages</a>
     <a href="#download">Download</a>
     <a href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Source ↗</a>
@@ -31,19 +31,19 @@
       <p class="eyebrow">Debian sid · x86-64-v2 · KDE Plasma</p>
       <h1>Debian, built for the PC you <em>already own</em>.</h1>
       <p class="lede">
-        Most distributions now ask for a 2015 CPU or newer. AureaOS targets
+        Most distributions now ask for a 2015 CPU or newer. Arcana Linux targets
         x86-64-v2 on purpose: Ivy Bridge and up, with the desktop ready on the
         first boot. Our packages are rebuilt for that target; Debian supplies
         the rest at its own baseline, which every v2 CPU can run.
       </p>
       <div class="actions">
-        <a class="button" href="#download">Get AureaOS ↓</a>
+        <a class="button" href="#download">Get Arcana Linux ↓</a>
         <a class="button ghost" href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Read the source ↗</a>
       </div>
       <p class="trust">Debian sid · KDE Plasma 6 · GRUB2 · Own package repository</p>
     </div>
     <div class="hero-shot">
-      <img src="assets/late-morning.png" alt="AureaOS default wallpaper: late morning" width="960" height="540">
+      <img src="assets/late-morning.png" alt="Arcana Linux default wallpaper: late morning" width="960" height="540">
     </div>
   </section>
 
@@ -57,7 +57,7 @@
   <section id="why" class="section">
     <h2>Hardware from 2012 is a design choice, not an accident.</h2>
     <p class="section-lede">
-      AureaOS is not a skin over a stock image. Every package in our own
+      Arcana Linux is not a skin over a stock image. Every package in our own
       repository is rebuilt for x86-64-v2 and checked before it ships. Debian's
       packages are not rebuilt: they use Debian's plain x86-64 baseline, which
       every v2 CPU runs. The installer refuses to start on a CPU that cannot
@@ -114,7 +114,7 @@ verdict=x86-64-v2: this image is a perfect fit.</code></pre>
       <div class="feature-art">
         <div class="terminal">
           <div class="terminal-bar"><span></span><span></span><span></span></div>
-<pre><code># /etc/apt/sources.list.d/aureaos.list
+<pre><code># /etc/apt/sources.list.d/arcana.list
 deb [trusted=yes] https://floatingskies.github.io/
     AureaOS-tooling-and-userland ./
 
@@ -128,7 +128,7 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
         <span class="tag">03 · The desktop</span>
         <h3>Finished at first login.</h3>
         <p>
-          KDE Plasma 6 with a cyan accent, a day and night wallpaper pair that
+          KDE Plasma 6 with a wine red accent, a day and night wallpaper pair that
           follows the clock, a Plymouth splash in the same colours, and a
           fastfetch banner that says what you are running. No post-install
           checklist.
@@ -140,7 +140,7 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
         </ul>
       </div>
       <div class="feature-art">
-        <img class="round" src="assets/evening.png" alt="AureaOS evening wallpaper" width="960" height="540">
+        <img class="round" src="assets/evening.png" alt="Arcana Linux evening wallpaper" width="960" height="540">
       </div>
     </div>
   </section>
@@ -151,7 +151,7 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
     <dl class="spec-grid">
       <div><dt>Base</dt><dd><strong>Debian sid</strong>Plain apt, plain packages, no fork</dd></div>
       <div><dt>Packages</dt><dd><strong>O3 · LTO · x86-64-v2</strong>Our fleet, checked for v3 code; Debian stays at its baseline</dd></div>
-      <div><dt>Desktop</dt><dd><strong>KDE Plasma 6</strong>Breeze, cyan accent, AureaOS defaults</dd></div>
+      <div><dt>Desktop</dt><dd><strong>KDE Plasma 6</strong>Breeze, wine red accent, Arcana Linux defaults</dd></div>
       <div><dt>Install</dt><dd><strong>Calamares · GRUB2</strong>UEFI and BIOS, CPU gate first</dd></div>
       <div><dt>Updates</dt><dd><strong>Own apt repository</strong>Flat, on GitHub Pages, published by CI</dd></div>
       <div><dt>Source</dt><dd><strong>Open</strong>Workflows, package recipes and artwork in one repo</dd></div>
@@ -170,7 +170,7 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
         </ul>
       </article>
       <article class="card good">
-        <h3>AureaOS</h3>
+        <h3>Arcana Linux</h3>
         <ul>
           <li>Our packages are x86-64-v2, checked in CI on every build</li>
           <li>Debian packages at the x86-64 baseline: no AVX2 requirement</li>
@@ -227,7 +227,7 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
         Debian: <strong>pikman</strong> and its update manager, <strong>APX</strong>,
         <strong>falcond-gui</strong>, <strong>pika-welcome</strong>, the PikaOS
         settings, themes, sounds and wallpapers, and our own
-        <strong>aureaos-desktop-base</strong> artwork. Each is compiled for
+        <strong>arcana-desktop-base</strong> artwork. Each is compiled for
         x86-64-v2, and every deb is scanned for above-v2 instructions before the
         repository is published.
       </p>
@@ -255,7 +255,7 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
           <img src="assets/logo.png" alt="" width="28" height="28">
           <h3>Full · KDE Plasma</h3>
         </header>
-        <p>Everything in minimal, plus Plasma 6, the AureaOS artwork, firmware, browsers and tools.</p>
+        <p>Everything in minimal, plus Plasma 6, the Arcana Linux artwork, firmware, browsers and tools.</p>
         <a class="button" href="https://github.com/floatingskies/AureaOS-tooling-and-userland/actions/workflows/iso.yml" target="_blank" rel="noreferrer">Get the ISO ↓</a>
       </article>
       <article class="edition">
@@ -285,9 +285,9 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
         <div class="terminal-bar"><span></span><span></span><span></span></div>
 <pre><code>echo 'deb [trusted=yes] https://floatingskies.github.io/\
 AureaOS-tooling-and-userland ./' | sudo tee \
-  /etc/apt/sources.list.d/aureaos.list
+  /etc/apt/sources.list.d/arcana.list
 
-sudo apt update &amp;&amp; sudo apt install aureaos-desktop-base</code></pre>
+sudo apt update &amp;&amp; sudo apt install arcana-desktop-base</code></pre>
       </div>
     </div>
     <p class="note">
@@ -315,19 +315,19 @@ sudo apt update &amp;&amp; sudo apt install aureaos-desktop-base</code></pre>
     <div>
       <a class="brand" href="#top">
         <img src="assets/logo.png" alt="" width="28" height="28">
-        <span>AureaOS</span>
+        <span>Arcana Linux</span>
       </a>
       <p>Debian for the hardware you already have.</p>
     </div>
     <nav>
-      <a href="#why">Why AureaOS?</a>
+      <a href="#why">Why Arcana Linux?</a>
       <a href="#specs">Packages</a>
       <a href="#download">Download</a>
       <a href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Source ↗</a>
     </nav>
   </div>
   <p class="fineline">
-    Debian is a trademark of Software in the Public Interest. AureaOS is a
+    Debian is a trademark of Software in the Public Interest. Arcana Linux is a
     community project, not affiliated with the Debian Project or PikaOS.
   </p>
 </footer>
