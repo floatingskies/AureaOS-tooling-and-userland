@@ -143,6 +143,16 @@ jobs:
             || { echo "::error::no debs in v2/repo/pool/main — run the packages workflow first"; exit 1; }
           echo "debs: $(ls v2/repo/pool/main/*.deb | wc -l)"
 
+      # The in-tree packages (arcana-desktop-base, arcana-welcome) are built
+      # from this checkout, not downloaded: a repo artifact from an earlier run
+      # predates the newest one, and apt would then fail with "Unable to locate
+      # package". Re-index afterwards so Packages lists what is in the pool.
+      - name: Build the in-tree packages and re-index
+        run: |
+          set -euo pipefail
+          v2/build-local.sh --out v2/repo/pool/main
+          V2_REPO="$PWD/v2/repo" v2/ci/repo-index.sh
+
       - name: Resolve the ISO builder image
         id: img
         env:

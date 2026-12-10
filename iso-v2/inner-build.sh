@@ -68,6 +68,8 @@ fi
 # "Unable to locate package", so fail here with the real cause.
 grep -q '^Package: arcana-desktop-base$' "$V2_REPO/Packages" 2>/dev/null \
     || die "the v2 repo has no arcana-desktop-base; run v2/build-local.sh (or the 'v2 package builds' workflow) first"
+grep -q '^Package: arcana-welcome$' "$V2_REPO/Packages" 2>/dev/null \
+    || die "the v2 repo has no arcana-welcome; run v2/build-local.sh (or the 'v2 package builds' workflow) first"
 
 # ---------------------------------------------------------------------------
 # 1. bootstrap a minimal Debian sid rootfs

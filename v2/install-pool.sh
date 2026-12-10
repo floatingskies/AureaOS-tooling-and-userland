@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Install the built v2 pool on this system, in dependency order.
 #
 #   v2/install-pool.sh              # install everything built

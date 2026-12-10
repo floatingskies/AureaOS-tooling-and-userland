@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Show the welcome window on the first login of an installed system only.
+#
+# The live session has its own installer prompt, and the marker file stops the
+# window from coming back after the first run.
+set -u
+
+[ -d /run/live ] && exit 0
+
+marker="${XDG_CONFIG_HOME:-$HOME/.config}/arcana/welcome-shown"
+[ -e "$marker" ] && exit 0
+
+exec /usr/bin/arcana-welcome

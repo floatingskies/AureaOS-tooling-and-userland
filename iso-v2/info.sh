@@ -59,7 +59,7 @@ initramfs-tools
 busybox
 lvm2 libdevmapper1.02.1 libdevmapper-event1.02.1 binutils console-data lz4
 live-boot live-boot-initramfs-tools
-arcana-desktop-base
+arcana-desktop-base arcana-welcome
 "
 
 export FIRMWARE_PKGS="
@@ -114,7 +114,7 @@ fwupd power-profiles-daemon thermald
 xdg-user-dirs libpam-kwallet5
 man-db bash-completion htop nano
 systemd-zram-generator earlyoom
-flatpak
+flatpak uidmap
 "
 
 # Gaming. Everything here is in Debian sid. Steam is not, so Discover installs
@@ -172,8 +172,9 @@ virt-manager qemu-system-x86
 # chain only needs sid are included. Several PikaOS packages are deliberately
 # absent because they depend on KF5/otter/pik-only helpers that sid no longer
 # ships (pika-kde-desktop, pika-shell-profile-*, pika-kernel-manager,
-# pika-device-manager, pika-welcome, pika-first-setup-gtk4, plymouth-theme-pika,
-# pikman-update-manager, plasma-supergfxctl, falcond-gui). Those still build as
+# pika-device-manager, pika-first-setup-gtk4, plymouth-theme-pika,
+# pikman-update-manager, plasma-supergfxctl, falcond-gui). pika-welcome is
+# replaced by arcana-welcome, which ships in this repo. Those still build as
 # standalone v2 debs; they are just not part of the full ISO recipe until their
 # dependency closure is ported to KF6/sid.
 #
@@ -187,8 +188,8 @@ virt-manager qemu-system-x86
 export PIKA_PKGS="
 pika-wallpapers sound-theme-pika papirus-colors plymouth-theme-pika
 pika-kde-settings
-pikman pikman-update-manager apx falcond-gui
-pika-apx-configs pika-sources pika-welcome
+pikman apx
+pika-apx-configs pika-sources
 "
 
 # Installer + offline tooling. The installed system is produced by unpacking

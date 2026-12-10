@@ -104,6 +104,10 @@ jobs:
           if [ -d .artifacts ]; then
             find .artifacts -name '*.deb' -exec cp -t repo/pool/main {} +
           fi
+          # The in-tree packages come from this checkout, so a new local
+          # package (arcana-welcome) is published even when the artifact run
+          # predates it.
+          v2/build-local.sh --out repo/pool/main
           # A dispatch that resolved nothing, or a run that uploaded nothing,
           # would otherwise fail deep inside the indexer with a misleading
           # error. Name the real cause instead.

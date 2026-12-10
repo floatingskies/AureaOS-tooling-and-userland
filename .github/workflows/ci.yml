@@ -594,18 +594,18 @@ jobs:
             echo "::error::arcana-port.sh installs artwork that arcana-desktop-base owns"
             exit 1
           fi
-          # The default wallpaper is the late-morning / evening pair.
+          # The default wallpaper is the Adventure Time pair.
           layout=iso-v2/config/arcana/look-and-feel/org.arcana.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
-          grep -q 'wallpapers/Arcana-late-morning"' "$layout" \
-            || { echo "::error::default wallpaper is not the late-morning / evening pair"; exit 1; }
+          grep -q 'wallpapers/Arcana-adventure-time"' "$layout" \
+            || { echo "::error::default wallpaper is not the Adventure Time pair"; exit 1; }
           grep -q 'writeConfig("DynamicMode", 1)' "$layout" \
             || { echo "::error::the default wallpaper does not switch by time of day"; exit 1; }
-          for img in late-morning.png evening.png; do
+          for img in adventure-time-daytime.jpg adventure-time-sunrise.jpg; do
             [ -f "wallpapers/$img" ] || { echo "::error::wallpapers/$img is missing"; exit 1; }
           done
           grep -q 'images_dark' "$pkg" \
             || { echo "::error::$pkg does not build the day/night package"; exit 1; }
-          echo "default wallpaper: late morning by day, evening at night"
+          echo "default wallpaper: Adventure Time by day, sunrise at night"
 
       - name: The logo is staged and used
         run: |
@@ -652,10 +652,10 @@ jobs:
           dpkg-deb --info "$deb"
           dpkg-deb --fsys-tarfile "$deb" | tar -t > /tmp/contents.txt
           for f in ./usr/share/pixmaps/arcana-logo.png \
-                   ./usr/share/backgrounds/Arcana/late-morning.png \
-                   ./usr/share/backgrounds/Arcana/evening.png \
-                   ./usr/share/wallpapers/Arcana-late-morning/metadata.json \
-                   ./usr/share/wallpapers/Arcana-late-morning/contents/images_dark/late-morning.png \
+                   ./usr/share/backgrounds/Arcana/adventure-time-daytime.jpg \
+                   ./usr/share/backgrounds/Arcana/adventure-time-sunrise.jpg \
+                   ./usr/share/wallpapers/Arcana-adventure-time/metadata.json \
+                   ./usr/share/wallpapers/Arcana-adventure-time/contents/images_dark/adventure-time.jpg \
                    ./usr/share/color-schemes/Arcana.colors \
                    ./usr/share/plymouth/themes/arcana/arcana.plymouth \
                    ./usr/share/plymouth/themes/arcana/logo.png \
@@ -666,6 +666,35 @@ jobs:
               || { echo "::error::$f is missing from the package"; exit 1; }
           done
           echo "arcana-desktop-base carries every expected file"
+
+      - name: The welcome package builds and carries its files
+        run: |
+          set -euo pipefail
+          deb="$(ls /tmp/debs/arcana-welcome_*.deb | head -1)"
+          dpkg-deb --info "$deb"
+          dpkg-deb --fsys-tarfile "$deb" | tar -t > /tmp/welcome.txt
+          for f in ./usr/bin/arcana-welcome \
+                   ./usr/bin/arcana-welcome-autostart \
+                   ./usr/share/applications/arcana-welcome.desktop \
+                   ./etc/xdg/autostart/arcana-welcome.desktop \
+                   ./usr/libexec/arcana-firstboot \
+                   ./usr/lib/systemd/system/arcana-firstboot.service \
+                   ./etc/systemd/system/multi-user.target.wants/arcana-firstboot.service; do
+            grep -qxF "$f" /tmp/welcome.txt \
+              || { echo "::error::$f is missing from arcana-welcome"; exit 1; }
+          done
+          # The window must list its sections without a display.
+          ./v2/local/arcana-welcome/files/arcana-welcome --check | grep -qx update
+          echo "arcana-welcome carries every expected file"
+
+  guardrails:
+    name: preflight catches the breakage we have hit before
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the preflight script
+        run: bash v2/ci/preflight.sh
 
   installer-paths:
     name: installer handles disk paths with spaces

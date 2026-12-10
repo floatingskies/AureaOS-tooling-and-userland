@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Arcana Linux
+Comment=Set up Arcana Linux, add software and change how it looks
+Exec=/usr/bin/arcana-welcome
+Icon=arcana-logo
+Terminal=false
+Categories=System;Utility;
+Keywords=welcome;setup;start;arcana;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Arcana Linux
+Comment=Offer the welcome window on the first login
+Exec=/usr/bin/arcana-welcome-autostart
+Icon=arcana-logo
+Terminal=false
+OnlyShowIn=KDE;
+X-KDE-autostart-after=panel
+NoDisplay=true

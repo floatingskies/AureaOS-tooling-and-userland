@@ -1,0 +1,13 @@
+[Unit]
+Description=Arcana Linux first boot setup
+Documentation=https://floatingskies.github.io/AureaOS-tooling-and-userland/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/arcana-firstboot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

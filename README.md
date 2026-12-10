@@ -21,6 +21,25 @@ The desktop is **KDE Plasma 6**.
 - **Own identity.** Own name, logo, colours and wallpapers. The PikaOS packages
   stay, with their licences.
 
+## First start
+
+The first login opens **arcana-welcome**. It updates the system, adds software
+(including Arch, Fedora and Alpine packages through pikman), changes the look
+and opens the help pages. It appears once. A one-shot service adds the Flathub
+remote at the first boot, so Discover has apps without extra setup.
+
+The default wallpaper is the Adventure Time pair: `adventure-time-daytime` by
+day and `adventure-time-sunrise` at night.
+
+## Checks before a push
+
+```
+v2/ci/preflight.sh
+```
+
+It checks the brand strings, the recipe, the default wallpaper, the welcome
+package and the artwork staging. CI runs the same script.
+
 ## Requirements
 
 - 64-bit CPU with x86-64-v2: SSE4.2, POPCNT and AVX.

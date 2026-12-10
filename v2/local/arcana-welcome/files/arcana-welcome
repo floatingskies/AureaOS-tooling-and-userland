@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# arcana-welcome: the first-run welcome window.
+#
+# It is a small kdialog menu, so it needs nothing that the desktop does not
+# already ship: kdialog, konsole, plasma-discover and xdg-open. Every action
+# opens the normal system tool, so nothing here bypasses apt, Discover or the
+# KDE settings.
+#
+#   arcana-welcome          open the window
+#   arcana-welcome --check  print the sections and exit (used by CI)
+set -uo pipefail
+
+TITLE="Welcome to Arcana Linux"
+ICON="arcana-logo"
+SITE="https://floatingskies.github.io/AureaOS-tooling-and-userland/"
+
+if [ "${1:-}" = "--check" ]; then
+    for s in welcome update software look containers help about; do
+        printf '%s\n' "$s"
+    done
+    command -v konsole >/dev/null 2>&1 && echo "terminal: konsole" || echo "terminal: missing"
+    command -v plasma-discover >/dev/null 2>&1 && echo "discover: ok" || echo "discover: missing"
+    exit 0
+fi
+
+if ! command -v kdialog >/dev/null 2>&1; then
+    echo "arcana-welcome needs kdialog (kde-cli-tools)." >&2
+    exit 1
+fi
+
+terminal() {
+    # Run a command in a visible terminal and keep the window open at the end.
+    local cmd="$1"
+    if command -v konsole >/dev/null 2>&1; then
+        konsole --hold -e bash -lc "$cmd; echo; read -r -p 'Press Enter to close.' _" >/dev/null 2>&1 &
+    elif command -v x-terminal-emulator >/dev/null 2>&1; then
+        x-terminal-emulator -e bash -lc "$cmd; echo; read -r -p 'Press Enter to close.' _" >/dev/null 2>&1 &
+    else
+        kdialog --title "$TITLE" --error "No terminal found. Open a terminal and run:\n\n$cmd"
+    fi
+}
+
+open_url() {
+    xdg-open "$1" >/dev/null 2>&1 &
+}
+
+msg() {
+    kdialog --title "$TITLE" --icon "$ICON" --msgbox "$1"
+}
+
+welcome_text() {
+    local os_name="Arcana Linux"
+    local kernel
+    kernel="$(uname -r)"
+    msg "<b>$os_name</b><br>
+Debian sid, rebuilt for x86-64-v2.<br><br>
+Kernel: $kernel<br><br>
+Use <b>Update the system</b> first. Then add the software you need."
+}
+
+update_action() {
+    terminal "sudo apt update && sudo apt full-upgrade -y"
+}
+
+software_action() {
+    local what
+    what="$(kdialog --title "$TITLE" --menu "Where do you want to look?" \
+        discover "Discover: apps from Debian and Flathub" \
+        gaming "Gaming: Steam, Lutris, MangoHud, gamemode" \
+        work "Work: LibreOffice Writer and Calc" \
+        creative "Creative: Krita, GIMP, OBS Studio")" || return 0
+    case "$what" in
+        discover) plasma-discover >/dev/null 2>&1 & ;;
+        gaming)   terminal "sudo apt install -y steam-installer lutris mangohud gamemode goverlay" ;;
+        work)     terminal "sudo apt install -y libreoffice-writer libreoffice-calc" ;;
+        creative) terminal "sudo apt install -y krita gimp obs-studio" ;;
+    esac
+}
+
+look_action() {
+    local what
+    what="$(kdialog --title "$TITLE" --menu "What do you want to change?" \
+        settings "Open System Settings" \
+        wallpaper "Choose a wallpaper" \
+        theme "Open the theme settings")" || return 0
+    case "$what" in
+        settings)  systemsettings >/dev/null 2>&1 & ;;
+        wallpaper) systemsettings kcm_wallpaper >/dev/null 2>&1 & ;;
+        theme)     systemsettings kcm_desktoptheme >/dev/null 2>&1 & ;;
+    esac
+}
+
+containers_action() {
+    local what
+    what="$(kdialog --title "$TITLE" --menu "pikman runs packages from other distributions in a container." \
+        arch "Arch Linux and the AUR" \
+        fedora "Fedora" \
+        alpine "Alpine")" || return 0
+    local flag="" pm=""
+    case "$what" in
+        arch)   flag="--arch"; pm="pacman" ;;
+        fedora) flag="--fedora"; pm="dnf" ;;
+        alpine) flag="--alpine"; pm="apk" ;;
+    esac
+    local pkg
+    pkg="$(kdialog --title "$TITLE" --inputbox "Package name to install with $pm:")" || return 0
+    [ -n "$pkg" ] || return 0
+    # shellcheck disable=SC2086
+    terminal "pikman $flag install $pkg"
+}
+
+help_action() {
+    local what
+    what="$(kdialog --title "$TITLE" --menu "Help" \
+        site "Open the Arcana Linux website" \
+        issues "Report a problem" \
+        logs "Show system information" \
+        installer "Install Arcana Linux on a disk")" || return 0
+    case "$what" in
+        site)      open_url "$SITE" ;;
+        issues)    open_url "https://github.com/floatingskies/AureaOS-tooling-and-userland/issues" ;;
+        logs)      terminal "fastfetch; echo; journalctl -b -p err --no-pager | tail -40" ;;
+        installer) pkexec /usr/bin/pika-installer >/dev/null 2>&1 & ;;
+    esac
+}
+
+about_action() {
+    local name version
+    name="$(. /etc/os-release 2>/dev/null && printf '%s' "${PRETTY_NAME:-Arcana Linux}")"
+    version="$(. /etc/os-release 2>/dev/null && printf '%s' "${VERSION_ID:-1.0}")"
+    msg "<b>$name</b><br>
+Version $version<br>
+x86-64-v2 baseline<br><br>
+The fox says hello."
+}
+
+# Mark the first run before the window opens, so a crash does not loop it.
+mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/arcana"
+: >"${XDG_CONFIG_HOME:-$HOME/.config}/arcana/welcome-shown"
+
+while true; do
+    choice="$(kdialog --title "$TITLE" --icon "$ICON" \
+        --menu "What would you like to do?" \
+        welcome "About this system" \
+        update "Update the system" \
+        software "Add more software" \
+        look "Change how it looks" \
+        containers "Run Arch, Fedora or Alpine apps" \
+        help "Help and documentation" \
+        about "About Arcana Linux" \
+        close "Close")" || break
+    case "$choice" in
+        welcome)    welcome_text ;;
+        update)     update_action ;;
+        software)   software_action ;;
+        look)       look_action ;;
+        containers) containers_action ;;
+        help)       help_action ;;
+        about)      about_action ;;
+        *)          break ;;
+    esac
+done

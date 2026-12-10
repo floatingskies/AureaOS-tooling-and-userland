@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# One-time system setup for an installed Arcana Linux.
+#
+# It runs once, at the first boot after installation. It adds the Flathub
+# remote system-wide so Discover and pikman can install Flatpak apps straight
+# away, and it records that it is done.
+set -euo pipefail
+
+mkdir -p /var/lib/arcana
+
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak remote-add --system --if-not-exists flathub \
+        https://flathub.org/repo/flathub.flatpakrepo || true
+fi
+
+# Rootless containers (pikman with podman/distrobox) need a range of IDs for
+# each user; Debian's default range is enough, so only the marker is needed.
+touch /var/lib/arcana/firstboot-done

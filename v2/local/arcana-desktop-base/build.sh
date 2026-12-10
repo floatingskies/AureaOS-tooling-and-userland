@@ -16,7 +16,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 NAME="arcana-desktop-base"
-VERSION="1.0.1"
+VERSION="1.0.2"
 OUT="$ROOT/v2/repo/pool/main"
 STAGE_ONLY=0
 
@@ -102,21 +102,21 @@ for img in "$BG"/*.jpg "$BG"/*.jpeg "$BG"/*.webp "$BG"/*.png; do
 JSON
 done
 
-# The default wallpaper: late morning by day, evening at night. Both folders
-# must hold the same file name.
-DAY="$BG/late-morning.png"
-NIGHT="$BG/evening.png"
-PAIR="$WP-late-morning"
+# The default wallpaper: Adventure Time by day, Adventure Time sunrise at
+# night. Both folders must hold the same file name.
+DAY="$BG/adventure-time-daytime.jpg"
+NIGHT="$BG/adventure-time-sunrise.jpg"
+PAIR="$WP-adventure-time"
 install -d "$PAIR/contents/images" "$PAIR/contents/images_dark"
-install -m0644 "$DAY" "$PAIR/contents/images/late-morning.png"
-install -m0644 "$NIGHT" "$PAIR/contents/images_dark/late-morning.png"
+install -m0644 "$DAY" "$PAIR/contents/images/adventure-time.jpg"
+install -m0644 "$NIGHT" "$PAIR/contents/images_dark/adventure-time.jpg"
 cat > "$PAIR/metadata.json" <<'JSON'
 {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
-        "Id": "Arcana-late-morning",
-        "Name": "Arcana Linux: Late Morning",
-        "Description": "Late morning by day, evening at night",
+        "Id": "Arcana-adventure-time",
+        "Name": "Arcana Linux: Adventure Time",
+        "Description": "Adventure Time by day, sunrise at night",
         "Version": "1.0",
         "ServiceTypes": ["Plasma/Wallpaper"]
     },

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Build the whole x86-64-v2 package fleet, locally, into v2/repo/pool/main.
 #
 # Usage:
