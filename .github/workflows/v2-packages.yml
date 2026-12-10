@@ -148,9 +148,38 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "selected $total package(s) in $nchunks chunk(s) of <=$CHUNK"
 
+  # The in-tree packages (v2/local/): AureaOS's own artwork and identity
+  # packages. They have no upstream repo to clone, so they do not go through
+  # pkg-build.sh. The artifact name starts with v2-debs- on purpose: the repo
+  # index, the release and Pages all collect that pattern, so an in-tree
+  # package reaches the published repository with no extra wiring.
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the in-tree packages
+        run: |
+          set -euo pipefail
+          v2/build-local.sh --out v2/repo/pool/main
+          ls -l v2/repo/pool/main/*.deb
+
+      - name: Upload the in-tree debs
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-debs-local
+          path: v2/repo/pool/main/*.deb
+          if-no-files-found: error
+          retention-days: 30
+
   build:
     needs: plan
     runs-on: ubuntu-latest
+    # A full chunk on a cold cache can take hours (Rust and Qt builds). Cap it
+    # so a hung build fails the job instead of holding a runner until the
+    # default six-hour limit.
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -187,13 +216,19 @@ jobs:
       # rebuilds the whole fleet. v2/pkg-build.sh skips a package whose stamp
       # still matches its upstream commit and our build inputs, and the stamp
       # records which debs it produced.
+      # The key used to end in github.run_id, which never repeats, so every run
+      # wrote a fresh multi-gigabyte cache and evicted the one before it. The
+      # key now hashes this repository's build inputs: unchanged inputs hit the
+      # same cache and save nothing. pkg-build.sh still re-checks each package's
+      # upstream commit against its stamp, so a newer upstream commit is built
+      # even when the restored stamp matches.
       - name: Restore the v2 package pool
         uses: actions/cache@v4
         with:
           path: |
             v2/repo/pool/main
             v2/repo/.stamps
-          key: v2-pool-${{ github.repository_id }}-${{ github.run_id }}
+          key: v2-pool-${{ github.repository_id }}-${{ hashFiles('v2/ci/packages.tsv', 'v2/ci/isa-shims.txt', 'v2/ci/source-shims.tsv', 'v2/ci/script-shims.tsv', 'v2/ci/dep-shims.tsv', 'v2/ci/insert-shims.txt', 'v2/ci/apply-*.pl', 'config/build-config/amd64-v2.sh', 'v2/pkg-build.sh') }}
           restore-keys: |
             v2-pool-${{ github.repository_id }}-
 

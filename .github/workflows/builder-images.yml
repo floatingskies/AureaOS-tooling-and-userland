@@ -59,6 +59,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
     strategy:

@@ -464,6 +464,8 @@ EOF
         else
             printf '%s:%s\n' "$USERNAME" "$USER_PASSWORD" | chroot "$TARGET" chpasswd
         fi
+    elif [ "$DRYRUN" = 1 ]; then
+        printf '  %s[dry-run]%s set password for %s\n' "$Y" "$N" "$USERNAME" >&2
     else
         die "USER_PASSWORD is required (set it or use the interactive prompt)"
     fi
@@ -574,8 +576,18 @@ main() {
     [ "$DRYRUN" = 1 ] && say "  ${Y}dry-run: nothing will be modified${N}"
     say ""
 
-    # Interactive password prompt when not supplied.
-    if [ -z "${USER_PASSWORD:-}" ] && [ "$AUTO" != 1 ]; then
+    # An unattended run must fail before it touches a disk, not in the middle
+    # of user creation.
+    if [ "$DRYRUN" != 1 ] && [ -z "${USER_PASSWORD:-}" ] \
+       && { [ "$AUTO" = 1 ] || [ "$FORCE" = 1 ]; }; then
+        die "USER_PASSWORD is required with --auto or --yes (set it in the environment)"
+    fi
+
+    # Interactive password prompt when not supplied. A dry run never prompts:
+    # it changes nothing, and a prompt here blocked the CI dry run whenever
+    # stdin was a terminal.
+    if [ -z "${USER_PASSWORD:-}" ] && [ "$AUTO" != 1 ] \
+       && [ "$FORCE" != 1 ] && [ "$DRYRUN" != 1 ]; then
         local p1 p2
         read -r -s -p "  Password for ${USERNAME}: " p1 || p1=""
         say ""

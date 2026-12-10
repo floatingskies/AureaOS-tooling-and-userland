@@ -19,20 +19,43 @@ jobs:
   kernel-config:
     name: kernel config sanity (x86-64-v2 target)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: Resolve the kernel version
+        id: kver
+        run: |
+          set -euo pipefail
+          v="$(grep -oE 'KERNEL_VER="[^"]+"' config/pika.conf | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
+          [ -n "$v" ] || { echo "::error::could not read KERNEL_VER from config/pika.conf"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "kernel version: $v"
+
+      # The source tarball is ~140 MB and never changes for a given version, so
+      # it is cached: this job used to spend most of its time downloading it.
+      - name: Restore the kernel source tarball
+        uses: actions/cache@v4
+        with:
+          path: .cache/kernel
+          key: ksrc-${{ steps.kver.outputs.version }}
 
       - name: Verify kernel fragment applies and keeps Ivy Bridge drivers
         run: |
           set -euo pipefail
-          # Fetch the same kernel source the build uses.
-          KVER=$(grep -oE 'KERNEL_VER="[^"]+"' config/pika.conf | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
-          echo "kernel version: $KVER"
+          KVER="${{ steps.kver.outputs.version }}"
+          mkdir -p .cache/kernel
+          cd .cache/kernel
+          if ! ls linux*"$KVER"*.tar.xz >/dev/null 2>&1; then
+            wget -q -O "linux_${KVER}.orig.tar.xz" \
+                 "http://deb.debian.org/debian/pool/main/l/linux/linux_${KVER}.orig.tar.xz" \
+              || wget -q -O "linux-${KVER}.tar.xz" \
+                 "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${KVER}.tar.xz" \
+              || { echo "::error::could not download the kernel source for $KVER"; exit 1; }
+          fi
           mkdir -p /tmp/ksrc
+          tar xf linux*"$KVER"*.tar.xz -C /tmp/ksrc --strip-components=1
           cd /tmp/ksrc
-          wget -q "http://deb.debian.org/debian/pool/main/l/linux/linux_${KVER}.orig.tar.xz" \
-            || wget -q "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${KVER}.tar.xz"
-          tar xf linux_*.tar.xz --strip-components=1
 
           # ORDER MATTERS: base config first, our fragment last.
           make -s x86_64_defconfig
@@ -589,6 +612,55 @@ jobs:
           [ -f iso-v2/config/aureaos/plymouth/aureaos.script ] \
             || { echo "::error::plymouth theme missing"; exit 1; }
 
+  # ---------------------------------------------------------------------
+  # The in-tree packages (v2/local/) are data-only, so they build on the
+  # runner in seconds with no builder image. This proves the desktop-base
+  # package still assembles and carries every file the image relies on, and
+  # that fastfetch is branded rather than shipping Debian's default logo.
+  # ---------------------------------------------------------------------
+  in-tree-packages:
+    name: in-tree packages build and carry the artwork
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fastfetch uses the AureaOS banner
+        run: |
+          set -euo pipefail
+          d=iso-v2/config/aureaos/fastfetch
+          [ -s "$d/config.jsonc" ] || { echo "::error::$d/config.jsonc is missing"; exit 1; }
+          [ -s "$d/logo.txt" ]     || { echo "::error::$d/logo.txt is missing"; exit 1; }
+          grep -q '/usr/share/aureaos/fastfetch/logo.txt' "$d/config.jsonc" \
+            || { echo "::error::fastfetch config does not point at the AureaOS logo"; exit 1; }
+          grep -qi 'aureaos' "$d/logo.txt" \
+            || { echo "::error::the fastfetch logo does not say AureaOS"; exit 1; }
+          grep -q 'fastfetch' iso-v2/config/aureaos-port.sh \
+            || { echo "::error::aureaos-port.sh does not install the fastfetch config"; exit 1; }
+          echo "fastfetch branded"
+
+      - name: Build the in-tree packages
+        run: |
+          set -euo pipefail
+          v2/build-local.sh --out /tmp/debs
+          deb="$(ls /tmp/debs/aureaos-desktop-base_*.deb | head -1)"
+          dpkg-deb --info "$deb"
+          dpkg-deb --fsys-tarfile "$deb" | tar -t > /tmp/contents.txt
+          for f in ./usr/share/pixmaps/aureaos-logo.png \
+                   ./usr/share/backgrounds/AureaOS/late-morning.png \
+                   ./usr/share/backgrounds/AureaOS/evening.png \
+                   ./usr/share/wallpapers/AureaOS-late-morning/metadata.json \
+                   ./usr/share/wallpapers/AureaOS-late-morning/contents/images_dark/late-morning.png \
+                   ./usr/share/color-schemes/AureaOS.colors \
+                   ./usr/share/plymouth/themes/aureaos/aureaos.plymouth \
+                   ./usr/share/plymouth/themes/aureaos/logo.png \
+                   ./usr/share/plasma/look-and-feel/org.aureaos.desktop/metadata.json \
+                   ./etc/fastfetch/config.jsonc \
+                   ./usr/share/aureaos/fastfetch/logo.txt; do
+            grep -qxF "$f" /tmp/contents.txt \
+              || { echo "::error::$f is missing from the package"; exit 1; }
+          done
+          echo "aureaos-desktop-base carries every expected file"
+
   installer-paths:
     name: installer handles disk paths with spaces
     runs-on: ubuntu-latest
@@ -624,4 +696,5 @@ jobs:
             config/pika-installer config/pika-installer-root \
             config/pika-installer-prompt config/pika-cpu-gate \
             config/pika-target-config \
-            v2/pkg-build.sh v2/ci/repo-index.sh v2/ci/latest-artifact-run.sh
+            v2/pkg-build.sh v2/ci/repo-index.sh v2/ci/latest-artifact-run.sh \
+            v2/build-local.sh v2/local/*/build.sh

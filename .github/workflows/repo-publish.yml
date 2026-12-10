@@ -35,6 +35,7 @@ jobs:
   publish:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -95,6 +96,16 @@ jobs:
           if [ -d .artifacts ]; then
             find .artifacts -name '*.deb' -exec cp -t repo/pool/main {} +
           fi
+          # A dispatch that resolved nothing, or a run that uploaded nothing,
+          # would otherwise fail deep inside the indexer with a misleading
+          # error. Name the real cause instead.
+          shopt -s nullglob
+          debs=(repo/pool/main/*.deb)
+          if [ "${#debs[@]}" -eq 0 ]; then
+            echo "::error::no debs to publish; run the 'v2 package builds' workflow first"
+            exit 1
+          fi
+          echo "publishing ${#debs[@]} deb(s)"
           V2_REPO="$PWD/repo" v2/ci/repo-index.sh
           # The file:// source list is only meaningful for the live build.
           rm -f repo/pikaos-v2.list

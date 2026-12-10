@@ -58,6 +58,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # debootstrap + apt + squashfs is a ~20-40 minute job on a warm cache. The
+    # cap means a wedged build fails instead of holding a runner for hours.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -95,8 +98,12 @@ jobs:
           echo "run_id=$id" >> "$GITHUB_OUTPUT"
           [ -n "$id" ] || echo "::warning::no successful repo-index run has a v2-repo artifact; falling back to the checkout"
 
-      - name: Fetch the v2 repo artifact
-        if: inputs.use_repo_artifact
+      # An empty run-id expression is not dropped by the action: it becomes the
+      # literal NaN, and the step then fails with
+      # "Fetching artifact list for workflow run NaN ... Not Found" before it can
+      # fall back to the checkout. Only pass run-id when it is a real id.
+      - name: Fetch the v2 repo artifact (from the resolved run)
+        if: inputs.use_repo_artifact && steps.repo.outputs.run_id != ''
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -104,6 +111,30 @@ jobs:
           path: v2/repo
           run-id: ${{ steps.repo.outputs.run_id }}
           github-token: ${{ github.token }}
+
+      - name: Fetch the v2 repo artifact (from this run)
+        if: inputs.use_repo_artifact && steps.repo.outputs.run_id == ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-repo
+          path: v2/repo
+
+      # debootstrap and apt download the same sid packages on every run. The
+      # downloads live under iso-v2/build (gitignored) and are carried between
+      # runs by the cache action, so a warm run skips the download and unpack
+      # of about a gigabyte. The cache is additive: a sid update only adds the
+      # new debs, and apt ignores the superseded ones.
+      - name: Restore the package download cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            iso-v2/build/cache/debootstrap
+            iso-v2/build/cache/apt
+          key: iso-pkgs-${{ matrix.recipe }}-${{ hashFiles('iso-v2/info.sh') }}
+          restore-keys: |
+            iso-pkgs-${{ matrix.recipe }}-
+            iso-pkgs-
 
       - name: Ensure the repo has debs
         run: |
@@ -182,6 +213,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     continue-on-error: true
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -234,7 +266,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: boot-serial
+          # One name per matrix leg: artifact names are unique within a run,
+          # so a shared "boot-serial" made the second leg fail to upload.
+          name: boot-serial-${{ matrix.recipe }}
           path: /tmp/serial.log
           if-no-files-found: ignore
           retention-days: 5

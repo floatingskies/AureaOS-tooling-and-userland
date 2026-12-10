@@ -66,7 +66,20 @@ fi
 # ---------------------------------------------------------------------------
 # 1. bootstrap a minimal Debian sid rootfs
 # ---------------------------------------------------------------------------
+# Package downloads are kept between builds. The workflow caches these two
+# directories, so a warm run does not download the same sid packages again:
+#
+#   debootstrap cache  the .debs debootstrap fetches for the base system
+#   apt cache          every .deb apt installs afterwards (users, desktop)
+#
+# Both are additive. A sid update only adds files; apt checks the version it
+# wants and ignores superseded files, so a stale entry is harmless.
+DEBOOTSTRAP_CACHE="$BUILD/cache/debootstrap"
+APT_CACHE="$BUILD/cache/apt"
+mkdir -p "$DEBOOTSTRAP_CACHE" "$APT_CACHE"
+
 log "debootstrap Debian sid (x86-64 baseline) -> $ROOTFS_PATH"
+log "debootstrap cache: $(du -sh "$DEBOOTSTRAP_CACHE" | cut -f1)"
 umount_all
 rm -rf "$LIVE_BOOT_PATH"
 mkdir -p "$ROOTFS_PATH" "$LIVE_BOOT_LIVE_PATH" "$BUILD/output"
@@ -74,6 +87,7 @@ debootstrap \
     --arch=amd64 \
     --variant=minbase \
     --components=main,contrib,non-free,non-free-firmware \
+    --cache-dir="$DEBOOTSTRAP_CACHE" \
     sid "$ROOTFS_PATH" http://deb.debian.org/debian
 
 # ---------------------------------------------------------------------------
@@ -87,11 +101,23 @@ mount -t proc proc "$ROOTFS_PATH/proc" -o nosuid,nodev,noexec;   MOUNTS+=("$ROOT
 mount -t sysfs sys "$ROOTFS_PATH/sys" -o nosuid,nodev,noexec,ro; MOUNTS+=("$ROOTFS_PATH/sys")
 mount --bind /dev "$ROOTFS_PATH/dev";                            MOUNTS+=("$ROOTFS_PATH/dev")
 mount -t tmpfs run "$ROOTFS_PATH/run" -o mode=0755,nosuid,nodev; MOUNTS+=("$ROOTFS_PATH/run")
+install -d "$ROOTFS_PATH/opt/aptcache"
+mount --bind "$APT_CACHE" "$ROOTFS_PATH/opt/aptcache";          MOUNTS+=("$ROOTFS_PATH/opt/aptcache")
 
 rm -f "$ROOTFS_PATH"/etc/apt/sources.list.d/*
 cat > "$ROOTFS_PATH/etc/apt/sources.list" <<EOF
 deb http://deb.debian.org/debian sid main contrib non-free non-free-firmware
 deb [trusted=yes] file:$REPO_MNT ./
+EOF
+
+# Download each package into the cache that survives the build, and retry a
+# flaky mirror instead of failing after twenty minutes of work.
+install -d "$ROOTFS_PATH/etc/apt/apt.conf.d"
+cat > "$ROOTFS_PATH/etc/apt/apt.conf.d/00-aureaos-cache" <<'EOF'
+// AureaOS ISO build: reuse downloaded packages between builds.
+Dir::Cache::archives "/opt/aptcache/";
+Acquire::Retries "5";
+Acquire::http::Timeout "30";
 EOF
 
 # Debian's desktop-base supplies the wallpapers, the GRUB background and the
@@ -248,6 +274,67 @@ umount_all
 rm -rf "$ROOTFS_PATH$REPO_MNT" "$ROOTFS_PATH/root/live.env" "$ROOTFS_PATH/root/live-setup.sh" "$ROOTFS_PATH/root/aureaos-port.sh" "$ROOTFS_PATH/root/pika-qol.sh"
 
 # ---------------------------------------------------------------------------
+# 2d. slim the rootfs before it goes into the squashfs
+#
+# The ISO is the squashfs plus the kernel and initrd, so every megabyte removed
+# here is a megabyte off the download. These are the parts a live image never
+# reads:
+#
+#   * apt lists and the .deb cache -- rebuilt on demand by `apt update`, and
+#     the live system has a network or the ISO pool
+#   * man pages and info pages -- no man viewer in the image
+#   * changelogs and READMEs -- the copyright file is kept, which is the part
+#     the licences require
+#   * translations other than the shipped languages
+#
+# Nothing here can break a package: Debian marks all of it as not needed at
+# runtime (doc/examples/man are excluded from the essential path).
+# ---------------------------------------------------------------------------
+log "slimming the rootfs"
+slim_rootfs() {
+    chroot "$ROOTFS_PATH" /bin/bash -c '
+        set -e
+        # Not `apt-get clean`: the archive cache is /opt/aptcache, which is
+        # carried to the next build. Remove the lists and partial downloads.
+        rm -rf /var/lib/apt/lists/*
+        rm -rf /var/cache/apt/archives/partial/*
+        rm -f  /var/cache/debconf/*.dat-old
+        find /var/log -type f -exec truncate -s 0 {} + 2>/dev/null || true
+        rm -rf /usr/share/lintian /usr/share/linda
+    '
+
+    # Keep each package's copyright file: that is what the licence needs.
+    find "$ROOTFS_PATH/usr/share/doc" -mindepth 1 -maxdepth 1 -type d -print0 \
+        | xargs -0 -r -n1 sh -c \
+            'find "$1" -mindepth 1 ! -name copyright ! -name copyright.gz -delete' _
+
+    rm -rf "$ROOTFS_PATH/usr/share/man"/* "$ROOTFS_PATH/usr/share/info"/*
+    rm -rf "$ROOTFS_PATH/usr/share/gtk-doc" "$ROOTFS_PATH/usr/share/help"/*
+
+    # Live languages: English and Brazilian Portuguese. Everything else is a
+    # .mo file tree that this image will never show.
+    local keep="C en en_GB en_US pt pt_BR"
+    local d b k ok
+    for d in "$ROOTFS_PATH"/usr/share/locale/*; do
+        [ -d "$d" ] || continue
+        b="$(basename "$d")"
+        ok=0
+        for k in $keep; do [ "$b" = "$k" ] && ok=1; done
+        [ "$ok" = 1 ] || rm -rf "$d"
+    done
+}
+slim_rootfs
+
+# Keep the download cache from growing without bound: the workflow caches this
+# directory, and old debs are never read again.
+find "$APT_CACHE" -maxdepth 1 -name '*.deb' -mtime +14 -delete 2>/dev/null || true
+# The workflow caches these from outside the container. The build writes them as
+# root, so make them readable by the runner user or the cache save is skipped.
+chmod -R a+rX "$DEBOOTSTRAP_CACHE" "$APT_CACHE" 2>/dev/null || true
+log "rootfs size after slimming: $(du -sh "$ROOTFS_PATH" | cut -f1)"
+log "apt cache: $(du -sh "$APT_CACHE" | cut -f1)"
+
+# ---------------------------------------------------------------------------
 # 3. squashfs
 # ---------------------------------------------------------------------------
 log "mksquashfs (zstd-22) -> $LIVE_BOOT_LIVE_PATH/filesystem.squashfs"
@@ -262,6 +349,7 @@ mksquashfs \
     -no-progress
 [ -s "$LIVE_BOOT_LIVE_PATH/filesystem.squashfs" ] || die "squashfs was not created"
 printf '%s\n' zstd > "$LIVE_BOOT_LIVE_PATH/.comp"
+log "squashfs size: $(du -h "$LIVE_BOOT_LIVE_PATH/filesystem.squashfs" | cut -f1)"
 
 # ---------------------------------------------------------------------------
 # 4. assemble the GRUB2 ESP (GRUB EFI + kernel + initrd on the FAT partition)
@@ -353,5 +441,6 @@ xorriso \
     "$LIVE_BOOT_DATA_PATH"
 
 md5sum "$ISO_OUTPUT" > "$MD5_OUTPUT"
+log "ISO size: $(du -h "$ISO_OUTPUT" | cut -f1)"
 log "done: $ISO_OUTPUT"
 ls -lh "$ISO_OUTPUT" "$MD5_OUTPUT"

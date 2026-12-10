@@ -163,6 +163,7 @@ pika-wallpapers sound-theme-pika papirus-colors plymouth-theme-pika
 pika-kde-settings
 pikman pikman-update-manager apx falcond-gui
 pika-apx-configs pika-sources pika-welcome
+aureaos-desktop-base
 "
 
 # Installer + offline tooling. The installed system is produced by unpacking

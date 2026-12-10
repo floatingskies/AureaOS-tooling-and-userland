@@ -48,7 +48,12 @@ jobs:
           echo "run_id=$id" >> "$GITHUB_OUTPUT"
           echo "collecting debs from run: ${id:-<none>}"
 
-      - name: Collect built debs
+      # An empty run-id expression is not omitted by the action: it becomes the
+      # literal NaN, and the download then asks the API for run NaN and fails
+      # with "Unable to download artifact(s): Not Found". So the two cases are
+      # separate steps and neither ever passes an empty run-id.
+      - name: Collect built debs (from the resolved run)
+        if: steps.src.outputs.run_id != ''
         uses: actions/download-artifact@v4
         with:
           pattern: v2-debs-*
@@ -56,6 +61,29 @@ jobs:
           path: v2/repo/pool/main
           run-id: ${{ steps.src.outputs.run_id }}
           github-token: ${{ github.token }}
+
+      # Under workflow_call, and on a dispatch where no run had debs, the
+      # artifacts are in this run; omitting run-id reads them from here.
+      - name: Collect built debs (from this run)
+        if: steps.src.outputs.run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: v2-debs-*
+          merge-multiple: true
+          path: v2/repo/pool/main
+
+      # Fail with a clear reason instead of letting repo-index.sh trip over an
+      # empty pool and print a stack of dpkg-scanpackages errors.
+      - name: Require at least one deb
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          debs=(v2/repo/pool/main/*.deb)
+          if [ "${#debs[@]}" -eq 0 ]; then
+            echo "::error::no debs were collected; run the 'v2 package builds' workflow first"
+            exit 1
+          fi
+          echo "collected ${#debs[@]} deb(s)"
 
       - name: Regenerate Packages / Release / source list
         run: |

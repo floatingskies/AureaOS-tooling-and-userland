@@ -208,6 +208,22 @@ if [ -d /usr/share/plymouth ]; then
 fi
 
 # ---------------------------------------------------------------------------
+# 5b. fastfetch: the AureaOS banner
+#
+# Debian's fastfetch ships no logo of its own and reads LOGO= from os-release
+# only as a hint. The config below points it at the AureaOS wordmark in plain
+# text, so it renders in any terminal, over SSH and in a TTY. The same files
+# are in the aureaos-desktop-base package; installing them here keeps a
+# minimal ISO branded even when that package is not in the recipe.
+# ---------------------------------------------------------------------------
+if [ -d "$ASSETS/fastfetch" ]; then
+    log "installing the AureaOS fastfetch banner"
+    install -Dm0644 "$ASSETS/fastfetch/logo.txt" /usr/share/aureaos/fastfetch/logo.txt
+    install -Dm0644 "$ASSETS/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
+    install -Dm0644 "$ASSETS/fastfetch/config.jsonc" /etc/xdg/fastfetch/config.jsonc
+fi
+
+# ---------------------------------------------------------------------------
 # 6. GRUB colours for the installed system
 #
 # /etc/default/grub.d is read after /etc/default/grub, so these win over the

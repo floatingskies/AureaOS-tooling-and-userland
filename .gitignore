@@ -29,6 +29,7 @@ v2/work/
 v2/repo/pool/
 iso-v2/build/
 cache/
+.cache/
 
 # Build state, not source. The .stamps dir is the pkg-build.sh cache keyed on
 # each package's upstream commit plus the injected build inputs, and
