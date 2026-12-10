@@ -90,8 +90,16 @@ jobs:
       - name: Build the flat apt repository
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq dpkg-dev apt-utils
+          # The runner image carries third-party apt sources that can answer
+          # 403 (a stale Microsoft repo did exactly that and failed the whole
+          # publish). The two tools below are already on the image, so a failed
+          # update must not stop the deploy -- only a missing tool should.
+          sudo apt-get update -qq \
+            || echo "::warning::apt-get update failed; using the packages already on the runner"
+          sudo apt-get install -y -qq dpkg-dev apt-utils \
+            || echo "::warning::could not install dpkg-dev/apt-utils"
+          command -v dpkg-scanpackages >/dev/null \
+            || { echo "::error::dpkg-scanpackages is missing; cannot build the package index"; exit 1; }
           mkdir -p repo/pool/main
           if [ -d .artifacts ]; then
             find .artifacts -name '*.deb' -exec cp -t repo/pool/main {} +
