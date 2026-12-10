@@ -111,36 +111,46 @@ jobs:
           rm -f repo/pikaos-v2.list
           touch repo/.nojekyll
 
-          # Without an index.html the site root answers "page not found".
-          site="https://$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]').github.io/$(printf '%s' "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')"
-          cat > repo/index.html <<HTML
-          <!doctype html>
-          <html lang="en">
-          <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <title>AureaOS package repository</title>
-          <style>
-            body { font-family: system-ui, sans-serif; background: #14181a; color: #f2f2f2;
-                   max-width: 40rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.6; }
-            a { color: #02c6d4; }
-            code { background: #1f2629; padding: .15rem .35rem; border-radius: 4px; }
-          </style>
-          </head>
-          <body>
-          <h1>AureaOS</h1>
-          <p>The AureaOS package repository, built for x86-64-v2 systems.</p>
-          <p>Add it to apt with:</p>
-          <pre><code>deb [trusted=yes] $site ./</code></pre>
-          <p><a href="Packages">Packages</a> &middot; <a href="Release">Release</a></p>
-          </body>
-          </html>
-          HTML
+          # The Pages artifact holds two things in one root:
+          #
+          #   APT repository   Packages, Packages.gz, Release, pool/
+          #   website          index.html, style.css, assets/
+          #
+          # They must share the root because the installed system reads
+          # `deb [trusted=yes] https://<owner>.github.io/<repo> ./`, which is
+          # the same URL a browser opens. One deploy updates both, so
+          # publishing the site cannot drop the repository, and publishing the
+          # repository cannot drop the site.
+          if [ -f site/index.html ]; then
+            cp -a site/. repo/
+            echo "site: published from site/"
+          else
+            echo "::warning::site/index.html is missing; publishing a minimal page"
+            site="https://$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]').github.io/$(printf '%s' "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')"
+            # printf, not a heredoc: a heredoc terminator would have to sit
+            # at column 0 of the generated script, which is fragile inside an
+            # if block in a YAML block scalar.
+            {
+              echo '<!doctype html>'
+              echo '<html lang="en"><head><meta charset="utf-8">'
+              echo '<title>AureaOS package repository</title></head><body>'
+              echo '<h1>AureaOS</h1>'
+              echo '<p>The AureaOS package repository, built for x86-64-v2 systems.</p>'
+              echo "<pre><code>deb [trusted=yes] $site ./</code></pre>"
+              echo '<p><a href="Packages">Packages</a> &middot; <a href="Release">Release</a></p>'
+              echo '</body></html>'
+            } > repo/index.html
+          fi
           echo "--- repository contents ---"
           ls -la repo
           echo "--- packages ---"
           ls -la repo/pool/main
 
+      # Pages must exist for this repository before deploy-pages can publish.
+      # Enable it once with:
+      #   gh api --method POST repos/<owner>/<repo>/pages -f build_type=workflow
+      # or Settings -> Pages -> Source: GitHub Actions. `enablement: true` here
+      # would need an admin token, which GITHUB_TOKEN is not.
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

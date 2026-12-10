@@ -11,11 +11,12 @@
 #   * os-release says AureaOS
 #   * the PikaOS logo, wallpapers and plymouth theme are removed from the
 #     image (the packages that shipped them stay installed)
-#   * the desktop uses a Breeze Dark scheme in the logo colours and an AureaOS
-#     look-and-feel
-#   * the default wallpaper is Debian's FuturePrototype theme: the swirl,
-#     without the Debian wordmark. desktop-base supplies every Debian theme,
-#     so the user can pick another one in Desktop Settings.
+#   * the colour scheme, the look-and-feel, the wallpapers, the plymouth theme
+#     and the fastfetch banner come from the aureaos-desktop-base package, which
+#     is installed with the base system. That package is the single source of
+#     truth for those files: this script does not write them a second time.
+#   * Debian's desktop-base stays installed too, so its themes are still
+#     selectable in Desktop Settings.
 #
 # Licensing note: the PikaOS packages installed here are upstream works under
 # their own licences (mostly GPL-3.0). Rebranding the derivative does not remove
@@ -27,9 +28,16 @@ DISTRO_ID="aureaos"
 DISTRO_NAME="AureaOS"
 DISTRO_CODENAME="aurea"
 DISTRO_VERSION="1.0"
-ASSETS="/usr/share/aureaos"
 
 log() { printf '\033[1;34m==> %s\033[0m\n' "$*"; }
+
+# The artwork and the desktop defaults are package files. If the package is
+# missing, say so once instead of writing half of them by hand: two writers for
+# the same paths is how the image and the package drift apart.
+if ! dpkg -s aureaos-desktop-base >/dev/null 2>&1; then
+    log "WARNING: aureaos-desktop-base is not installed; the logo, wallpapers,"
+    log "WARNING: KDE defaults and fastfetch banner will be missing"
+fi
 
 # ---------------------------------------------------------------------------
 # 1. os-release
@@ -56,14 +64,8 @@ EOF
 # ---------------------------------------------------------------------------
 # 2. logo
 # ---------------------------------------------------------------------------
-log "installing the AureaOS logo"
-if [ -f "$ASSETS/branding/logo.png" ]; then
-    install -Dm0644 "$ASSETS/branding/logo.png" /usr/share/pixmaps/aureaos-logo.png
-    install -Dm0644 "$ASSETS/branding/logo.png" \
-        /usr/share/icons/hicolor/256x256/apps/aureaos-logo.png
-fi
-
-# KDE's About/system-info reads the distributor logo from kcm_aboutrc.
+# The logo file comes from aureaos-desktop-base. KDE's About/system-info reads
+# the distributor logo from kcm_aboutrc.
 mkdir -p /etc/xdg/kcm
 cat > /etc/xdg/kcm/kcm_aboutrc <<'KCMEOF'
 [About]
@@ -91,113 +93,21 @@ rm -f /usr/share/backgrounds/woof*
 rm -f /etc/pikaos-release
 
 # ---------------------------------------------------------------------------
-# 4. KDE: logo colour scheme, AureaOS look-and-feel, Debian wallpaper
-# ---------------------------------------------------------------------------
-log "KDE defaults: red accents, Debian swirl wallpaper"
-install -Dm0644 "$ASSETS/AureaOS.colors" /usr/share/color-schemes/AureaOS.colors
-install -d /usr/share/plasma/look-and-feel
-rm -rf /usr/share/plasma/look-and-feel/org.aureaos.desktop
-cp -a "$ASSETS/look-and-feel/org.aureaos.desktop" /usr/share/plasma/look-and-feel/
-install -Dm0644 "$ASSETS/kdeglobals" /etc/xdg/kdeglobals
-
-# ---------------------------------------------------------------------------
-# 4b. AureaOS wallpapers
+# 4. KDE and wallpaper files
 #
-# The images in the repo's wallpapers/ folder are installed twice:
-#
-#   /usr/share/backgrounds/AureaOS/   plain files, plus the day/night XMLs
-#                                      with their paths rewritten
-#   /usr/share/wallpapers/AureaOS-*   one KDE wallpaper package per image, so
-#                                      each one is selectable in Desktop
-#                                      Settings
-#
-# Debian's desktop-base themes stay installed and selectable next to them.
+# The colour scheme, the look-and-feel, kdeglobals and every wallpaper (plain
+# files, day/night XMLs and one Plasma wallpaper package per image) are files
+# of the aureaos-desktop-base package. It is installed with the base system, so
+# they are already on disk here. Nothing in this script writes them again:
+# one package, one code path, no chance of the two disagreeing.
 # ---------------------------------------------------------------------------
-WALLPAPERS="/usr/share/aureaos/wallpapers"
-if [ -d "$WALLPAPERS" ]; then
-    log "installing the AureaOS wallpapers"
-    install -d /usr/share/backgrounds/AureaOS
-    for img in "$WALLPAPERS"/*.jpg "$WALLPAPERS"/*.jpeg "$WALLPAPERS"/*.webp \
-               "$WALLPAPERS"/*.png; do
-        [ -f "$img" ] || continue
-        install -m0644 "$img" "/usr/share/backgrounds/AureaOS/$(basename "$img")"
-    done
-
-    # Day/night pairs. The XMLs name /usr/share/backgrounds/floatfin, which is
-    # not where the images live here, so rewrite the paths.
-    if [ -d "$WALLPAPERS/dynamic" ]; then
-        install -d /usr/share/backgrounds/AureaOS/dynamic
-        for xml in "$WALLPAPERS"/dynamic/*.xml; do
-            [ -f "$xml" ] || continue
-            sed 's#/usr/share/backgrounds/floatfin/#/usr/share/backgrounds/AureaOS/#g' \
-                "$xml" > "/usr/share/backgrounds/AureaOS/dynamic/$(basename "$xml")"
-        done
-    fi
-
-    # One KDE wallpaper package per image, in the same layout Debian's
-    # desktop-base uses (metadata.json + contents/images).
-    for img in /usr/share/backgrounds/AureaOS/*.jpg \
-               /usr/share/backgrounds/AureaOS/*.jpeg \
-               /usr/share/backgrounds/AureaOS/*.webp \
-               /usr/share/backgrounds/AureaOS/*.png; do
-        [ -f "$img" ] || continue
-        base="$(basename "$img")"
-        stem="${base%.*}"
-        slug="$(printf '%s' "$stem" | tr '[:upper:] ' '[:lower:]-')"
-        name="$(printf '%s' "$stem" | tr '-' ' ')"
-        pkg="/usr/share/wallpapers/AureaOS-$slug"
-        install -d "$pkg/contents/images"
-        install -m0644 "$img" "$pkg/contents/images/$base"
-        cat > "$pkg/metadata.json" <<JSON
-{
-    "KPlugin": {
-        "Id": "AureaOS-$slug",
-        "Name": "AureaOS: $name",
-        "License": "unknown"
-    }
-}
-JSON
-    done
-
-    # Day/night pair, and the default wallpaper. The late-morning image is the
-    # light one, the evening image is the dark one. Plasma 6.4 and later
-    # switch between them by time of day. Both folders must hold the same
-    # file name.
-    day=/usr/share/backgrounds/AureaOS/late-morning.png
-    night=/usr/share/backgrounds/AureaOS/evening.png
-    if [ -f "$day" ] && [ -f "$night" ]; then
-        pkg=/usr/share/wallpapers/AureaOS-late-morning
-        install -d "$pkg/contents/images" "$pkg/contents/images_dark"
-        install -m0644 "$day" "$pkg/contents/images/late-morning.png"
-        install -m0644 "$night" "$pkg/contents/images_dark/late-morning.png"
-        cat > "$pkg/metadata.json" <<'JSON'
-{
-    "KPackageStructure": "Plasma/Wallpaper",
-    "KPlugin": {
-        "Id": "AureaOS-late-morning",
-        "Name": "AureaOS: Late Morning",
-        "Description": "Late morning by day, evening at night",
-        "Version": "1.0",
-        "ServiceTypes": ["Plasma/Wallpaper"]
-    },
-    "X-Plasma-API-Minimum-Version": "6.0"
-}
-JSON
-    fi
-fi
+log "KDE defaults and wallpapers come from aureaos-desktop-base"
 
 # ---------------------------------------------------------------------------
-# 5. plymouth theme
+# 5. plymouth: select the theme that aureaos-desktop-base installs
 # ---------------------------------------------------------------------------
 if [ -d /usr/share/plymouth ]; then
-    log "installing the AureaOS plymouth theme"
-    install -d /usr/share/plymouth/themes/aureaos
-    install -m0644 "$ASSETS/plymouth/aureaos.plymouth" /usr/share/plymouth/themes/aureaos/
-    install -m0644 "$ASSETS/plymouth/aureaos.script" /usr/share/plymouth/themes/aureaos/
-    if [ -f /usr/share/pixmaps/aureaos-logo.png ]; then
-        install -m0644 /usr/share/pixmaps/aureaos-logo.png \
-            /usr/share/plymouth/themes/aureaos/logo.png
-    fi
+    log "selecting the AureaOS plymouth theme"
     install -d /etc/plymouth
     if [ -f /etc/plymouth/plymouthd.conf ]; then
         sed -i 's/^Theme=.*/Theme=aureaos/' /etc/plymouth/plymouthd.conf
@@ -208,20 +118,12 @@ if [ -d /usr/share/plymouth ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# 5b. fastfetch: the AureaOS banner
+# 5b. fastfetch
 #
-# Debian's fastfetch ships no logo of its own and reads LOGO= from os-release
-# only as a hint. The config below points it at the AureaOS wordmark in plain
-# text, so it renders in any terminal, over SSH and in a TTY. The same files
-# are in the aureaos-desktop-base package; installing them here keeps a
-# minimal ISO branded even when that package is not in the recipe.
+# The banner config and the wordmark are files of aureaos-desktop-base, which
+# installs /etc/fastfetch/config.jsonc, /etc/xdg/fastfetch/config.jsonc and
+# /usr/share/aureaos/fastfetch/logo.txt. Nothing to copy here.
 # ---------------------------------------------------------------------------
-if [ -d "$ASSETS/fastfetch" ]; then
-    log "installing the AureaOS fastfetch banner"
-    install -Dm0644 "$ASSETS/fastfetch/logo.txt" /usr/share/aureaos/fastfetch/logo.txt
-    install -Dm0644 "$ASSETS/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
-    install -Dm0644 "$ASSETS/fastfetch/config.jsonc" /etc/xdg/fastfetch/config.jsonc
-fi
 
 # ---------------------------------------------------------------------------
 # 6. GRUB colours for the installed system

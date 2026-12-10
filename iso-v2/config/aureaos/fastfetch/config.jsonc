@@ -1,8 +1,8 @@
 // AureaOS fastfetch configuration.
 //
 // Installed as /etc/fastfetch/config.jsonc and /etc/xdg/fastfetch/config.jsonc
-// by aureaos-port.sh and by the aureaos-desktop-base package, so every user
-// gets the AureaOS banner without a per-user file.
+// by the aureaos-desktop-base package, so every user gets the AureaOS banner
+// without a per-user file.
 //
 // The logo is plain text, so it works in any terminal and over SSH. fastfetch
 // switches to a real image itself (kitty/sixel/chafa) when the terminal

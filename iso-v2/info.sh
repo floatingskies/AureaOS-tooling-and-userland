@@ -40,6 +40,10 @@ export ISO_KERNEL="${ISO_KERNEL:-}"
 # Packages installed into the live rootfs. Base = Debian sid (baseline x86-64,
 # v2-safe). PikaOS-specific packages come from the local v2 repo. Desktop
 # packages are appended depending on MODE.
+# aureaos-desktop-base (from the v2 repo) carries the logo, the wallpapers, the
+# KDE defaults, the plymouth theme and the fastfetch banner. It is in the base
+# set, not only in the desktop set, because aureaos-port.sh no longer writes
+# those files itself: the package is the one writer, for both recipes.
 export BASE_PKGS="
 systemd systemd-sysv init udev dbus
 kmod apt apt-utils sudo
@@ -53,6 +57,7 @@ initramfs-tools
 busybox
 lvm2 libdevmapper1.02.1 libdevmapper-event1.02.1 binutils console-data lz4
 live-boot live-boot-initramfs-tools
+aureaos-desktop-base
 "
 
 export FIRMWARE_PKGS="
@@ -163,7 +168,6 @@ pika-wallpapers sound-theme-pika papirus-colors plymouth-theme-pika
 pika-kde-settings
 pikman pikman-update-manager apx falcond-gui
 pika-apx-configs pika-sources pika-welcome
-aureaos-desktop-base
 "
 
 # Installer + offline tooling. The installed system is produced by unpacking

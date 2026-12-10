@@ -1,7 +1,7 @@
 // AureaOS :: default Plasma desktop layout
 //
 // The default wallpaper is the late-morning / evening pair, installed by
-// aureaos-port.sh as /usr/share/wallpapers/AureaOS-late-morning:
+// the aureaos-desktop-base package as /usr/share/wallpapers/AureaOS-late-morning:
 //
 //   contents/images/       late-morning.png   (light)
 //   contents/images_dark/  late-morning.png   (the evening image, dark)

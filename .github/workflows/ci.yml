@@ -582,12 +582,18 @@ jobs:
           n=$(find wallpapers -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' -o -name '*.png' \) | wc -l)
           [ "$n" -gt 0 ] || { echo "::error::wallpapers/ has no images"; exit 1; }
           echo "$n wallpaper image(s)"
-          grep -q 'wallpapers' iso-v2/inner-build.sh \
-            || { echo "::error::inner-build.sh does not stage wallpapers/"; exit 1; }
-          grep -q 'usr/share/wallpapers/AureaOS-' iso-v2/config/aureaos-port.sh \
-            || { echo "::error::aureaos-port.sh does not create wallpaper packages"; exit 1; }
-          grep -q 'backgrounds/AureaOS' iso-v2/config/aureaos-port.sh \
-            || { echo "::error::aureaos-port.sh does not install the plain files"; exit 1; }
+          # One writer: the artwork package builds every wallpaper file.
+          pkg=v2/local/aureaos-desktop-base/build.sh
+          grep -q 'usr/share/wallpapers/AureaOS-' "$pkg" \
+            || { echo "::error::$pkg does not create wallpaper packages"; exit 1; }
+          grep -q 'backgrounds/AureaOS' "$pkg" \
+            || { echo "::error::$pkg does not install the plain files"; exit 1; }
+          grep -q 'aureaos-desktop-base' iso-v2/info.sh \
+            || { echo "::error::the artwork package is not in the ISO recipe"; exit 1; }
+          if grep -qE 'install .*(backgrounds/AureaOS|wallpapers/AureaOS-)' iso-v2/config/aureaos-port.sh; then
+            echo "::error::aureaos-port.sh installs artwork that aureaos-desktop-base owns"
+            exit 1
+          fi
           # The default wallpaper is the late-morning / evening pair.
           layout=iso-v2/config/aureaos/look-and-feel/org.aureaos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
           grep -q 'wallpapers/AureaOS-late-morning"' "$layout" \
@@ -597,8 +603,8 @@ jobs:
           for img in late-morning.png evening.png; do
             [ -f "wallpapers/$img" ] || { echo "::error::wallpapers/$img is missing"; exit 1; }
           done
-          grep -q 'images_dark' iso-v2/config/aureaos-port.sh \
-            || { echo "::error::aureaos-port.sh does not build the day/night package"; exit 1; }
+          grep -q 'images_dark' "$pkg" \
+            || { echo "::error::$pkg does not build the day/night package"; exit 1; }
           echo "default wallpaper: late morning by day, evening at night"
 
       - name: The logo is staged and used
@@ -634,8 +640,8 @@ jobs:
             || { echo "::error::fastfetch config does not point at the AureaOS logo"; exit 1; }
           grep -qi 'aureaos' "$d/logo.txt" \
             || { echo "::error::the fastfetch logo does not say AureaOS"; exit 1; }
-          grep -q 'fastfetch' iso-v2/config/aureaos-port.sh \
-            || { echo "::error::aureaos-port.sh does not install the fastfetch config"; exit 1; }
+          grep -q 'aureaos-desktop-base' iso-v2/info.sh \
+            || { echo "::error::the artwork package, which ships the banner, is not in the recipe"; exit 1; }
           echo "fastfetch branded"
 
       - name: Build the in-tree packages

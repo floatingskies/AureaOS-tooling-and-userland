@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AureaOS — Debian, built for the PC you already own</title>
+<meta name="description" content="AureaOS is a Debian sid based desktop built for x86-64-v2 hardware. KDE Plasma, GRUB, our own package repository and no surprises.">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <img src="assets/logo.png" alt="" width="32" height="32">
+    <span>AureaOS</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#why">Why AureaOS?</a>
+    <a href="#specs">Packages</a>
+    <a href="#download">Download</a>
+    <a href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Source ↗</a>
+  </nav>
+  <a class="button small" href="#download">Get it ↓</a>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Debian sid · x86-64-v2 · KDE Plasma</p>
+      <h1>Debian, built for the PC you <em>already own</em>.</h1>
+      <p class="lede">
+        Most distributions now ask for a 2015 CPU or newer. AureaOS targets
+        x86-64-v2 on purpose: Ivy Bridge and up, with the whole desktop ready on
+        the first boot.
+      </p>
+      <div class="actions">
+        <a class="button" href="#download">Get AureaOS ↓</a>
+        <a class="button ghost" href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Read the source ↗</a>
+      </div>
+      <p class="trust">Debian sid · KDE Plasma 6 · GRUB2 · Own package repository</p>
+    </div>
+    <div class="hero-shot">
+      <img src="assets/late-morning.png" alt="AureaOS default wallpaper: late morning" width="960" height="540">
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 35 WALLPAPERS · DEBIAN, BTW ·</span>
+      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 35 WALLPAPERS · DEBIAN, BTW ·</span>
+    </div>
+  </div>
+
+  <section id="why" class="section">
+    <h2>Hardware from 2012 is a design choice, not an accident.</h2>
+    <p class="section-lede">
+      AureaOS is not a skin over a stock image. Every binary in our repository
+      is rebuilt for x86-64-v2, our installer refuses to start on a CPU that
+      cannot run it, and the desktop is assembled from packages we can point at.
+    </p>
+
+    <div class="feature">
+      <div class="feature-text">
+        <span class="tag">01 · The target</span>
+        <h3>It boots on the machine in the spare room.</h3>
+        <p>
+          The whole image is compiled for x86-64-v2: no AVX2, no FMA, no
+          x86-64-v3. Older machines get the same desktop, not a text-mode
+          apology. The installer runs a CPU check before it touches a disk, so
+          you learn early instead of after twenty minutes of copying.
+        </p>
+        <ul class="ticks">
+          <li>v2 build flags and GOAMD64=v2 for the Go tools</li>
+          <li>Every shipped binary checked for above-v2 instructions</li>
+          <li>Clear refusal, with the missing features named</li>
+        </ul>
+      </div>
+      <div class="feature-art">
+        <div class="terminal">
+          <div class="terminal-bar"><span></span><span></span><span></span></div>
+<pre><code>$ pika-cpuidetect
+level=v2
+model=Intel(R) Core(TM) i5-3550 CPU @ 3.30GHz
+v2_ok=1
+v3_ok=0
+missing_v3=avx2 bmi1 bmi2 fma
+verdict=x86-64-v2: this image is a perfect fit.</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature flip">
+      <div class="feature-text">
+        <span class="tag">02 · The base</span>
+        <h3>Debian sid, without the guesswork.</h3>
+        <p>
+          The system is plain Debian sid. Updates come from Debian, and our
+          packages come from a flat apt repository hosted on GitHub Pages. There
+          is no forked libc, no hidden secondary archive, and no package that
+          quietly replaces something core.
+        </p>
+        <ul class="ticks">
+          <li>One extra sources line, readable in a browser</li>
+          <li>Repository built and published by our own CI</li>
+          <li>Every change is a commit you can read</li>
+        </ul>
+      </div>
+      <div class="feature-art">
+        <div class="terminal">
+          <div class="terminal-bar"><span></span><span></span><span></span></div>
+<pre><code># /etc/apt/sources.list.d/aureaos.list
+deb [trusted=yes] https://floatingskies.github.io/
+    AureaOS-tooling-and-userland ./
+
+$ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-text">
+        <span class="tag">03 · The desktop</span>
+        <h3>Finished at first login.</h3>
+        <p>
+          KDE Plasma 6 with a cyan accent, a day and night wallpaper pair that
+          follows the clock, a Plymouth splash in the same colours, and a
+          fastfetch banner that says what you are running. No post-install
+          checklist.
+        </p>
+        <ul class="ticks">
+          <li>Calamares graphical installer, plus a text installer</li>
+          <li>GRUB for UEFI and BIOS, no rEFInd</li>
+          <li>Wallpaper, logo, splash and banner from one package</li>
+        </ul>
+      </div>
+      <div class="feature-art">
+        <img class="round" src="assets/evening.png" alt="AureaOS evening wallpaper" width="960" height="540">
+      </div>
+    </div>
+  </section>
+
+  <section id="specs" class="section specs">
+    <h2>Not just another pretty desktop.</h2>
+    <p class="section-lede">The parts that answer "what is actually in it?".</p>
+    <dl class="spec-grid">
+      <div><dt>Base</dt><dd><strong>Debian sid</strong>Plain apt, plain packages, no fork</dd></div>
+      <div><dt>Packages</dt><dd><strong>O3 · LTO · x86-64-v2</strong>Rebuilt, then checked for v3 code</dd></div>
+      <div><dt>Desktop</dt><dd><strong>KDE Plasma 6</strong>Breeze, cyan accent, AureaOS defaults</dd></div>
+      <div><dt>Install</dt><dd><strong>Calamares · GRUB2</strong>UEFI and BIOS, CPU gate first</dd></div>
+      <div><dt>Updates</dt><dd><strong>Own apt repository</strong>Flat, on GitHub Pages, published by CI</dd></div>
+      <div><dt>Source</dt><dd><strong>Open</strong>Workflows, package recipes and artwork in one repo</dd></div>
+    </dl>
+  </section>
+
+  <section class="section compare">
+    <h2>Why not just use a v3 distribution?</h2>
+    <div class="compare-grid">
+      <article class="card bad">
+        <h3>The usual rolling image</h3>
+        <ul>
+          <li>x86-64-v3 binaries: SIGILL on Ivy Bridge and older</li>
+          <li>Needs a CPU newer than the machine you are installing on</li>
+          <li>Desktop extras arrive as a pile of post-install scripts</li>
+        </ul>
+      </article>
+      <article class="card good">
+        <h3>AureaOS</h3>
+        <ul>
+          <li>x86-64-v2 everywhere, checked in CI on every build</li>
+          <li>Runs on the hardware the image was built for</li>
+          <li>Artwork and defaults ship as a package, not as a script</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="download" class="section download">
+    <h2>Two recipes. One system.</h2>
+    <p class="section-lede">
+      The minimal image boots to a working console and the text installer. The
+      full image adds the KDE desktop, Firefox, the firmware set and the tools a
+      daily driver needs.
+    </p>
+    <div class="editions">
+      <article class="edition">
+        <header>
+          <img src="assets/logo.png" alt="" width="28" height="28">
+          <h3>Minimal</h3>
+        </header>
+        <p>Base system, installer and codecs. Small download, boots anywhere x86-64-v2 runs.</p>
+        <a class="button" href="https://github.com/floatingskies/AureaOS-tooling-and-userland/actions/workflows/iso.yml" target="_blank" rel="noreferrer">Get the ISO ↓</a>
+      </article>
+      <article class="edition">
+        <header>
+          <img src="assets/logo.png" alt="" width="28" height="28">
+          <h3>Full · KDE Plasma</h3>
+        </header>
+        <p>Everything in minimal, plus Plasma 6, the AureaOS artwork, firmware, browsers and tools.</p>
+        <a class="button" href="https://github.com/floatingskies/AureaOS-tooling-and-userland/actions/workflows/iso.yml" target="_blank" rel="noreferrer">Get the ISO ↓</a>
+      </article>
+      <article class="edition">
+        <header>
+          <span class="pkgmark">apt</span>
+          <h3>Packages only</h3>
+        </header>
+        <p>Already on Debian sid? Add our repository and take the v2 packages alone.</p>
+        <a class="button ghost" href="#repo">Add the repository ↓</a>
+      </article>
+    </div>
+    <div class="repo-box" id="repo">
+      <div>
+        <h3>Add the repository to an existing Debian sid system</h3>
+        <p>
+          The same address serves this website and the packages, so the line
+          below is the whole setup. It is a flat repository: the Packages file
+          is at the root.
+        </p>
+        <p class="repo-links">
+          <a href="Packages">Packages index</a>
+          <a href="Release">Release file</a>
+          <a href="https://github.com/floatingskies/AureaOS-tooling-and-userland/releases" target="_blank" rel="noreferrer">Releases ↗</a>
+        </p>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar"><span></span><span></span><span></span></div>
+<pre><code>echo 'deb [trusted=yes] https://floatingskies.github.io/\
+AureaOS-tooling-and-userland ./' | sudo tee \
+  /etc/apt/sources.list.d/aureaos.list
+
+sudo apt update &amp;&amp; sudo apt install aureaos-desktop-base</code></pre>
+      </div>
+    </div>
+    <p class="note">
+      Builds are produced by GitHub Actions. Pick the newest green run and
+      download the artifact for your recipe.
+    </p>
+  </section>
+
+  <section class="section open">
+    <h2>Built in the open.</h2>
+    <p class="section-lede">
+      The ISO build, the package fleet, the repository publisher and the
+      artwork all live in one repository. If a package fails to build, the
+      reason is in a log you can open.
+    </p>
+    <div class="actions">
+      <a class="button" href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Browse the code ↗</a>
+      <a class="button ghost" href="https://github.com/floatingskies/AureaOS-tooling-and-userland/actions" target="_blank" rel="noreferrer">Watch a build ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="#top">
+        <img src="assets/logo.png" alt="" width="28" height="28">
+        <span>AureaOS</span>
+      </a>
+      <p>Debian for the hardware you already have.</p>
+    </div>
+    <nav>
+      <a href="#why">Why AureaOS?</a>
+      <a href="#specs">Packages</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Source ↗</a>
+    </nav>
+  </div>
+  <p class="fineline">
+    Debian is a trademark of Software in the Public Interest. AureaOS is a
+    community project, not affiliated with the Debian Project or PikaOS.
+  </p>
+</footer>
+
+</body>
+</html>

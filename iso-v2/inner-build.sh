@@ -63,6 +63,12 @@ if [ ! -s "$V2_REPO/Packages" ] || [ ! -s "$V2_REPO/Packages.gz" ]; then
     )
 fi
 
+# The desktop artwork is now a package, and every recipe installs it. A repo
+# built before that package existed would make apt stop the whole install with
+# "Unable to locate package", so fail here with the real cause.
+grep -q '^Package: aureaos-desktop-base$' "$V2_REPO/Packages" 2>/dev/null \
+    || die "the v2 repo has no aureaos-desktop-base; run v2/build-local.sh (or the 'v2 package builds' workflow) first"
+
 # ---------------------------------------------------------------------------
 # 1. bootstrap a minimal Debian sid rootfs
 # ---------------------------------------------------------------------------
@@ -243,19 +249,10 @@ EOF
 install -m 0755 "$HERE/config/live-setup.sh" "$ROOTFS_PATH/root/live-setup.sh"
 chroot "$ROOTFS_PATH" /bin/bash /root/live-setup.sh || die "live-setup failed"
 
-# Distribution identity: os-release, logo, apt behaviour, KDE debloat and the
-# licence notices. The AureaOS assets (logo colour scheme, look-and-feel with
-# the Debian swirl wallpaper, plymouth theme) are staged first; the port script
-# installs them and removes the PikaOS artwork.
-install -d "$ROOTFS_PATH/usr/share/aureaos/branding"
-cp -a "$HERE/config/aureaos/." "$ROOTFS_PATH/usr/share/aureaos/"
-install -Dm0644 "$ROOT/branding/AureaOS.png" \
-    "$ROOTFS_PATH/usr/share/aureaos/branding/logo.png"
-# The distro wallpaper set. aureaos-port.sh turns these into KDE wallpaper
-# packages; they are staged here so the port script has one source directory.
-if [ -d "$ROOT/wallpapers" ]; then
-    cp -a "$ROOT/wallpapers" "$ROOTFS_PATH/usr/share/aureaos/wallpapers"
-fi
+# Distribution identity: os-release, apt behaviour, KDE debloat and the licence
+# notices. The artwork, the KDE defaults, the plymouth theme and the fastfetch
+# banner are files of the aureaos-desktop-base package, so nothing is staged
+# here and nothing is copied twice: the package is the only writer.
 install -Dm0755 "$HERE/config/aureaos-port.sh" "$ROOTFS_PATH/root/aureaos-port.sh"
 chroot "$ROOTFS_PATH" /bin/bash /root/aureaos-port.sh || die "aureaos-port failed"
 
