@@ -115,10 +115,29 @@ systemd-zram-generator earlyoom
 flatpak
 "
 
-# Gaming tools that are native amd64 in Debian. Steam itself is not in Debian
-# sid, so it is not installed here; Discover can install it from Flathub.
+# Gaming. Everything here is in Debian sid. Steam is not, so Discover installs
+# it from Flathub. Wine and Lutris cover the non-Steam library.
 export GAMING_PKGS="
 gamemode mangohud vkbasalt goverlay
+gamescope wine wine64 winetricks lutris
+"
+
+# Work essentials. LibreOffice Writer and Calc, not the whole suite: the
+# database and the maths editor are a large download for something most users
+# never open, and both stay installable from Debian.
+#
+# These are Debian's packages, built at Debian's x86-64 baseline. They need no
+# AVX2, so they run on every v2 CPU. Rebuilding an office suite for v2 is not
+# worth the build time; the point of v2 is that the baseline build already
+# works here.
+export WORK_PKGS="
+libreoffice-writer libreoffice-calc
+"
+
+# Creative essentials: pixel and vector art, video capture. Same reasoning as
+# WORK_PKGS: Debian's builds are baseline x86-64 and run on v2.
+export CREATIVE_PKGS="
+krita gimp obs-studio
 "
 
 # Extra software that a plain Debian install and PikaOS do not bring. Every

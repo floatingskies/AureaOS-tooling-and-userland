@@ -111,7 +111,8 @@ jobs:
           # Cover minimal and full: the union is what has to resolve.
           ( set -a; . iso-v2/info.sh; set +a
             printf '%s\n' $BASE_PKGS $INSTALLER_PKGS $FIRMWARE_PKGS \
-                            $DESKTOP_PKGS $CODEC_PKGS $PIKA_PKGS \
+                            $DESKTOP_PKGS $CODEC_PKGS $GAMING_PKGS \
+                            $WORK_PKGS $CREATIVE_PKGS $PIKA_PKGS \
                             $EXTRA_PKGS ) \
             | tr ' ' '\n' | grep -v '^$' | sort -u > recipe.txt
           echo "recipe: $(wc -l < recipe.txt) packages"

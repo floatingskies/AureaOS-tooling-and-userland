@@ -328,6 +328,38 @@ h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 700; }
 .card.good { border-color: #0c4a50; background: linear-gradient(180deg, #0f2a2d, var(--card)); }
 .card.good h3 { color: var(--accent-soft); }
 
+/* ---- scope: gaming, work, creative --------------------------------------- */
+.scope { border-top: 1px solid var(--line); }
+
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.pillars h3 { color: var(--accent-soft); }
+.pillars ul { padding-left: 1.1rem; }
+
+.src {
+  margin: 1.1rem 0 0;
+  font-size: .72rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fleet {
+  margin-top: 1.5rem;
+  padding: clamp(1.2rem, 3vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+
+.fleet h3 { font-size: 1.15rem; }
+.fleet p { color: var(--muted); margin: 0; }
+.fleet strong { color: var(--text); }
+
 /* ---- download ----------------------------------------------------------- */
 .download { border-top: 1px solid var(--line); }
 

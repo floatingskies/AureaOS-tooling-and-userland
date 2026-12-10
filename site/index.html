@@ -32,8 +32,9 @@
       <h1>Debian, built for the PC you <em>already own</em>.</h1>
       <p class="lede">
         Most distributions now ask for a 2015 CPU or newer. AureaOS targets
-        x86-64-v2 on purpose: Ivy Bridge and up, with the whole desktop ready on
-        the first boot.
+        x86-64-v2 on purpose: Ivy Bridge and up, with the desktop ready on the
+        first boot. Our packages are rebuilt for that target; Debian supplies
+        the rest at its own baseline, which every v2 CPU can run.
       </p>
       <div class="actions">
         <a class="button" href="#download">Get AureaOS ↓</a>
@@ -48,17 +49,19 @@
 
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
-      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 35 WALLPAPERS · DEBIAN, BTW ·</span>
-      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 35 WALLPAPERS · DEBIAN, BTW ·</span>
+      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 34 WALLPAPERS · GAME · WORK · CREATE · DEBIAN, BTW ·</span>
+      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 34 WALLPAPERS · GAME · WORK · CREATE · DEBIAN, BTW ·</span>
     </div>
   </div>
 
   <section id="why" class="section">
     <h2>Hardware from 2012 is a design choice, not an accident.</h2>
     <p class="section-lede">
-      AureaOS is not a skin over a stock image. Every binary in our repository
-      is rebuilt for x86-64-v2, our installer refuses to start on a CPU that
-      cannot run it, and the desktop is assembled from packages we can point at.
+      AureaOS is not a skin over a stock image. Every package in our own
+      repository is rebuilt for x86-64-v2 and checked before it ships. Debian's
+      packages are not rebuilt: they use Debian's plain x86-64 baseline, which
+      every v2 CPU runs. The installer refuses to start on a CPU that cannot
+      run the image.
     </p>
 
     <div class="feature">
@@ -66,15 +69,16 @@
         <span class="tag">01 · The target</span>
         <h3>It boots on the machine in the spare room.</h3>
         <p>
-          The whole image is compiled for x86-64-v2: no AVX2, no FMA, no
-          x86-64-v3. Older machines get the same desktop, not a text-mode
-          apology. The installer runs a CPU check before it touches a disk, so
-          you learn early instead of after twenty minutes of copying.
+          The packages we build carry the x86-64-v2 flags: no AVX2, no FMA, no
+          x86-64-v3. Debian's own packages are built for the plain x86-64
+          baseline, so they run here as well; we do not pretend to have rebuilt
+          them. The installer runs a CPU check before it touches a disk, so you
+          learn early instead of after twenty minutes of copying.
         </p>
         <ul class="ticks">
-          <li>v2 build flags and GOAMD64=v2 for the Go tools</li>
-          <li>Every shipped binary checked for above-v2 instructions</li>
-          <li>Clear refusal, with the missing features named</li>
+          <li>v2 build flags and GOAMD64=v2 for our packages</li>
+          <li>Every binary in our repository checked for above-v2 instructions</li>
+          <li>Debian packages at the x86-64 baseline, which v2 CPUs support</li>
         </ul>
       </div>
       <div class="feature-art">
@@ -146,7 +150,7 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
     <p class="section-lede">The parts that answer "what is actually in it?".</p>
     <dl class="spec-grid">
       <div><dt>Base</dt><dd><strong>Debian sid</strong>Plain apt, plain packages, no fork</dd></div>
-      <div><dt>Packages</dt><dd><strong>O3 · LTO · x86-64-v2</strong>Rebuilt, then checked for v3 code</dd></div>
+      <div><dt>Packages</dt><dd><strong>O3 · LTO · x86-64-v2</strong>Our fleet, checked for v3 code; Debian stays at its baseline</dd></div>
       <div><dt>Desktop</dt><dd><strong>KDE Plasma 6</strong>Breeze, cyan accent, AureaOS defaults</dd></div>
       <div><dt>Install</dt><dd><strong>Calamares · GRUB2</strong>UEFI and BIOS, CPU gate first</dd></div>
       <div><dt>Updates</dt><dd><strong>Own apt repository</strong>Flat, on GitHub Pages, published by CI</dd></div>
@@ -168,11 +172,65 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
       <article class="card good">
         <h3>AureaOS</h3>
         <ul>
-          <li>x86-64-v2 everywhere, checked in CI on every build</li>
+          <li>Our packages are x86-64-v2, checked in CI on every build</li>
+          <li>Debian packages at the x86-64 baseline: no AVX2 requirement</li>
           <li>Runs on the hardware the image was built for</li>
           <li>Artwork and defaults ship as a package, not as a script</li>
         </ul>
       </article>
+    </div>
+  </section>
+
+  <section id="apps" class="section scope">
+    <h2>Game, work and create, on a 2012 machine.</h2>
+    <p class="section-lede">
+      What the full image installs, and where each package comes from. Ours are
+      rebuilt for x86-64-v2; Debian's use its baseline and run on the same CPU.
+      Nothing in this list needs AVX2.
+    </p>
+    <div class="pillars">
+      <article class="card">
+        <h3>Gaming</h3>
+        <ul>
+          <li>Lutris, Wine and Winetricks</li>
+          <li>GameMode, MangoHud, vkBasalt, GOverlay</li>
+          <li>Gamescope and the PipeWire stack</li>
+          <li>Steam from Flathub, installed through Discover</li>
+        </ul>
+        <p class="src">Debian builds · run on v2</p>
+      </article>
+      <article class="card">
+        <h3>Work</h3>
+        <ul>
+          <li>LibreOffice Writer and Calc</li>
+          <li>Firefox ESR, Kate, Okular, Dolphin</li>
+          <li>KDE Connect, printing, Syncthing, KeePassXC</li>
+          <li>virt-manager and QEMU for local machines</li>
+        </ul>
+        <p class="src">Debian builds · run on v2</p>
+      </article>
+      <article class="card">
+        <h3>Creative</h3>
+        <ul>
+          <li>Krita, GIMP and OBS Studio</li>
+          <li>Spectacle and Gwenview for captures</li>
+          <li>mpv and yt-dlp for playback and grabs</li>
+          <li>Ark for archives, Spectacle for screenshots</li>
+        </ul>
+        <p class="src">Debian builds · run on v2</p>
+      </article>
+    </div>
+    <div class="fleet">
+      <h3>The PikaOS apps we rebuild ourselves</h3>
+      <p>
+        These are the packages where v2 matters most because we ship them, not
+        Debian: <strong>pikman</strong> and its update manager, <strong>APX</strong>,
+        <strong>falcond-gui</strong>, <strong>pika-welcome</strong>, the PikaOS
+        settings, themes, sounds and wallpapers, and our own
+        <strong>aureaos-desktop-base</strong> artwork. Each is compiled for
+        x86-64-v2, and every deb is scanned for above-v2 instructions before the
+        repository is published.
+      </p>
     </div>
   </section>
 
