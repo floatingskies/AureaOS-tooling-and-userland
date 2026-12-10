@@ -584,7 +584,7 @@ jobs:
           echo "$n wallpaper image(s)"
           # One writer: the artwork package builds every wallpaper file.
           pkg=v2/local/aureaos-desktop-base/build.sh
-          grep -q 'usr/share/wallpapers/AureaOS-' "$pkg" \
+          grep -q 'usr/share/wallpapers/AureaOS' "$pkg" \
             || { echo "::error::$pkg does not create wallpaper packages"; exit 1; }
           grep -q 'backgrounds/AureaOS' "$pkg" \
             || { echo "::error::$pkg does not install the plain files"; exit 1; }

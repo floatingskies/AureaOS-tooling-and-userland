@@ -60,8 +60,10 @@ install -Dm0644 "$ROOT/branding/AureaOS.png" \
 # ---------------------------------------------------------------------------
 log "staging the wallpapers"
 BG="$PKG/usr/share/backgrounds/AureaOS"
-WP="$PKG/usr/share/wallpapers"
-install -d "$BG" "$WP"
+# One Plasma wallpaper package per image, all named /usr/share/wallpapers/
+# AureaOS-<slug>. WP is the prefix so the path stays readable below.
+WP="$PKG/usr/share/wallpapers/AureaOS"
+install -d "$BG" "$PKG/usr/share/wallpapers"
 
 for img in "$ROOT"/wallpapers/*.jpg "$ROOT"/wallpapers/*.jpeg \
            "$ROOT"/wallpapers/*.webp "$ROOT"/wallpapers/*.png; do
@@ -86,7 +88,7 @@ for img in "$BG"/*.jpg "$BG"/*.jpeg "$BG"/*.webp "$BG"/*.png; do
     stem="${base%.*}"
     slug="$(printf '%s' "$stem" | tr '[:upper:] ' '[:lower:]-')"
     label="$(printf '%s' "$stem" | tr '-' ' ')"
-    dir="$WP/AureaOS-$slug"
+    dir="$WP-$slug"
     install -d "$dir/contents/images"
     install -m0644 "$img" "$dir/contents/images/$base"
     cat > "$dir/metadata.json" <<JSON
@@ -104,7 +106,7 @@ done
 # must hold the same file name.
 DAY="$BG/late-morning.png"
 NIGHT="$BG/evening.png"
-PAIR="$WP/AureaOS-late-morning"
+PAIR="$WP-late-morning"
 install -d "$PAIR/contents/images" "$PAIR/contents/images_dark"
 install -m0644 "$DAY" "$PAIR/contents/images/late-morning.png"
 install -m0644 "$NIGHT" "$PAIR/contents/images_dark/late-morning.png"
