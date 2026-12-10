@@ -17,7 +17,7 @@ set -euo pipefail
 ROOT="${1:-${ROOT:-/mnt}}"
 DEBIAN_MIRROR="${DEBIAN_MIRROR:-http://deb.debian.org/debian}"
 DEBIAN_SUITE="${DEBIAN_SUITE:-sid}"
-PIKA_V2_REPO_URL="${PIKA_V2_REPO_URL:-https://floatingskies.github.io/AureaOS-tooling-and-userland}"
+PIKA_V2_REPO_URL="${PIKA_V2_REPO_URL:-https://floatingskies.github.io/arcana-linux}"
 
 [ -d "$ROOT/etc" ] || { echo "pika-target-config: no /etc under ROOT=$ROOT" >&2; exit 1; }
 

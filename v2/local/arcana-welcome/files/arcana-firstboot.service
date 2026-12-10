@@ -1,6 +1,6 @@
 [Unit]
 Description=Arcana Linux first boot setup
-Documentation=https://floatingskies.github.io/AureaOS-tooling-and-userland/
+Documentation=https://floatingskies.github.io/arcana-linux/
 After=network-online.target
 Wants=network-online.target
 

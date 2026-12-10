@@ -12,7 +12,7 @@ set -uo pipefail
 
 TITLE="Welcome to Arcana Linux"
 ICON="arcana-logo"
-SITE="https://floatingskies.github.io/AureaOS-tooling-and-userland/"
+SITE="https://floatingskies.github.io/arcana-linux/"
 
 if [ "${1:-}" = "--check" ]; then
     for s in welcome update software look containers help about; do
@@ -118,7 +118,7 @@ help_action() {
         installer "Install Arcana Linux on a disk")" || return 0
     case "$what" in
         site)      open_url "$SITE" ;;
-        issues)    open_url "https://github.com/floatingskies/AureaOS-tooling-and-userland/issues" ;;
+        issues)    open_url "https://github.com/floatingskies/arcana-linux/issues" ;;
         logs)      terminal "fastfetch; echo; journalctl -b -p err --no-pager | tail -40" ;;
         installer) pkexec /usr/bin/pika-installer >/dev/null 2>&1 & ;;
     esac

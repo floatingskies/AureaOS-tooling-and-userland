@@ -36,7 +36,7 @@ ESP_MOUNTPOINT="/boot/efi"
 
 # Update channel for the installed system. PikaOS-v2 packages are published as
 # a flat (un-signed, trusted=yes) repository on GitHub Pages.
-PIKA_V2_REPO_URL="${PIKA_V2_REPO_URL:-https://floatingskies.github.io/AureaOS-tooling-and-userland}"
+PIKA_V2_REPO_URL="${PIKA_V2_REPO_URL:-https://floatingskies.github.io/arcana-linux}"
 DEBIAN_MIRROR="${DEBIAN_MIRROR:-http://deb.debian.org/debian}"
 DEBIAN_SUITE="${DEBIAN_SUITE:-sid}"
 

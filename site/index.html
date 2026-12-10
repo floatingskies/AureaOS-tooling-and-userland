@@ -19,7 +19,7 @@
     <a href="#why">Why Arcana Linux?</a>
     <a href="#specs">Packages</a>
     <a href="#download">Download</a>
-    <a href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Source ↗</a>
+    <a href="https://github.com/floatingskies/arcana-linux" target="_blank" rel="noreferrer">Source ↗</a>
   </nav>
   <a class="button small" href="#download">Get it ↓</a>
 </header>
@@ -38,19 +38,19 @@
       </p>
       <div class="actions">
         <a class="button" href="#download">Get Arcana Linux ↓</a>
-        <a class="button ghost" href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Read the source ↗</a>
+        <a class="button ghost" href="https://github.com/floatingskies/arcana-linux" target="_blank" rel="noreferrer">Read the source ↗</a>
       </div>
       <p class="trust">Debian sid · KDE Plasma 6 · GRUB2 · Own package repository</p>
     </div>
     <div class="hero-shot">
-      <img src="assets/late-morning.png" alt="Arcana Linux default wallpaper: late morning" width="960" height="540">
+      <img src="assets/adventure-time-day.jpg" alt="Arcana Linux default wallpaper: Adventure Time by day" width="960" height="540">
     </div>
   </section>
 
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
-      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 34 WALLPAPERS · GAME · WORK · CREATE · DEBIAN, BTW ·</span>
-      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 34 WALLPAPERS · GAME · WORK · CREATE · DEBIAN, BTW ·</span>
+      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 35 WALLPAPERS · GAME · WORK · CREATE · DEBIAN, BTW ·</span>
+      <span>IVY BRIDGE · HASWELL · SANDY BRIDGE · NEHALEM · OLD GPUs WELCOME · NO TPM NEEDED · NO SECURE BOOT CHAIN · 35 WALLPAPERS · GAME · WORK · CREATE · DEBIAN, BTW ·</span>
     </div>
   </div>
 
@@ -115,8 +115,7 @@ verdict=x86-64-v2: this image is a perfect fit.</code></pre>
         <div class="terminal">
           <div class="terminal-bar"><span></span><span></span><span></span></div>
 <pre><code># /etc/apt/sources.list.d/arcana.list
-deb [trusted=yes] https://floatingskies.github.io/
-    AureaOS-tooling-and-userland ./
+deb [trusted=yes] https://floatingskies.github.io/arcana-linux ./
 
 $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
         </div>
@@ -128,19 +127,21 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
         <span class="tag">03 · The desktop</span>
         <h3>Finished at first login.</h3>
         <p>
-          KDE Plasma 6 with a wine red accent, a day and night wallpaper pair that
-          follows the clock, a Plymouth splash in the same colours, and a
-          fastfetch banner that says what you are running. No post-install
-          checklist.
+          KDE Plasma 6 with a wine red accent. The default wallpaper is the Adventure
+          Time pair: daytime by day and sunrise at night, so it follows the clock.
+          The Plymouth splash uses the same colours, and fastfetch says what you
+          are running. The welcome window opens on the first login, so the update
+          and the Flathub setup are one click. No post-install checklist.
         </p>
         <ul class="ticks">
           <li>Calamares graphical installer, plus a text installer</li>
           <li>GRUB for UEFI and BIOS, no rEFInd</li>
+          <li>Welcome window on first login, Flathub ready</li>
           <li>Wallpaper, logo, splash and banner from one package</li>
         </ul>
       </div>
       <div class="feature-art">
-        <img class="round" src="assets/evening.png" alt="Arcana Linux evening wallpaper" width="960" height="540">
+        <img class="round" src="assets/adventure-time-sunrise.jpg" alt="Arcana Linux night wallpaper: Adventure Time sunrise" width="960" height="540">
       </div>
     </div>
   </section>
@@ -224,10 +225,10 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
       <h3>The PikaOS apps we rebuild ourselves</h3>
       <p>
         These are the packages where v2 matters most because we ship them, not
-        Debian: <strong>pikman</strong> and its update manager, <strong>APX</strong>,
-        <strong>falcond-gui</strong>, <strong>pika-welcome</strong>, the PikaOS
+        Debian: <strong>pikman</strong> and <strong>APX</strong>, the PikaOS
         settings, themes, sounds and wallpapers, and our own
-        <strong>arcana-desktop-base</strong> artwork. Each is compiled for
+        <strong>arcana-desktop-base</strong> artwork and
+        <strong>arcana-welcome</strong>. Each is compiled for
         x86-64-v2, and every deb is scanned for above-v2 instructions before the
         repository is published.
       </p>
@@ -248,7 +249,7 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
           <h3>Minimal</h3>
         </header>
         <p>Base system, installer and codecs. Small download, boots anywhere x86-64-v2 runs.</p>
-        <a class="button" href="https://github.com/floatingskies/AureaOS-tooling-and-userland/actions/workflows/iso.yml" target="_blank" rel="noreferrer">Get the ISO ↓</a>
+        <a class="button" href="https://github.com/floatingskies/arcana-linux/actions/workflows/iso.yml" target="_blank" rel="noreferrer">Get the ISO ↓</a>
       </article>
       <article class="edition">
         <header>
@@ -256,7 +257,7 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
           <h3>Full · KDE Plasma</h3>
         </header>
         <p>Everything in minimal, plus Plasma 6, the Arcana Linux artwork, firmware, browsers and tools.</p>
-        <a class="button" href="https://github.com/floatingskies/AureaOS-tooling-and-userland/actions/workflows/iso.yml" target="_blank" rel="noreferrer">Get the ISO ↓</a>
+        <a class="button" href="https://github.com/floatingskies/arcana-linux/actions/workflows/iso.yml" target="_blank" rel="noreferrer">Get the ISO ↓</a>
       </article>
       <article class="edition">
         <header>
@@ -278,16 +279,15 @@ $ sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
         <p class="repo-links">
           <a href="Packages">Packages index</a>
           <a href="Release">Release file</a>
-          <a href="https://github.com/floatingskies/AureaOS-tooling-and-userland/releases" target="_blank" rel="noreferrer">Releases ↗</a>
+          <a href="https://github.com/floatingskies/arcana-linux/releases" target="_blank" rel="noreferrer">Releases ↗</a>
         </p>
       </div>
       <div class="terminal">
         <div class="terminal-bar"><span></span><span></span><span></span></div>
-<pre><code>echo 'deb [trusted=yes] https://floatingskies.github.io/\
-AureaOS-tooling-and-userland ./' | sudo tee \
-  /etc/apt/sources.list.d/arcana.list
+<pre><code>echo 'deb [trusted=yes] https://floatingskies.github.io/arcana-linux ./' \
+  | sudo tee /etc/apt/sources.list.d/arcana.list
 
-sudo apt update &amp;&amp; sudo apt install arcana-desktop-base</code></pre>
+sudo apt update &amp;&amp; sudo apt install arcana-desktop-base arcana-welcome</code></pre>
       </div>
     </div>
     <p class="note">
@@ -304,8 +304,8 @@ sudo apt update &amp;&amp; sudo apt install arcana-desktop-base</code></pre>
       reason is in a log you can open.
     </p>
     <div class="actions">
-      <a class="button" href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Browse the code ↗</a>
-      <a class="button ghost" href="https://github.com/floatingskies/AureaOS-tooling-and-userland/actions" target="_blank" rel="noreferrer">Watch a build ↗</a>
+      <a class="button" href="https://github.com/floatingskies/arcana-linux" target="_blank" rel="noreferrer">Browse the code ↗</a>
+      <a class="button ghost" href="https://github.com/floatingskies/arcana-linux/actions" target="_blank" rel="noreferrer">Watch a build ↗</a>
     </div>
   </section>
 </main>
@@ -323,7 +323,7 @@ sudo apt update &amp;&amp; sudo apt install arcana-desktop-base</code></pre>
       <a href="#why">Why Arcana Linux?</a>
       <a href="#specs">Packages</a>
       <a href="#download">Download</a>
-      <a href="https://github.com/floatingskies/AureaOS-tooling-and-userland" target="_blank" rel="noreferrer">Source ↗</a>
+      <a href="https://github.com/floatingskies/arcana-linux" target="_blank" rel="noreferrer">Source ↗</a>
     </nav>
   </div>
   <p class="fineline">

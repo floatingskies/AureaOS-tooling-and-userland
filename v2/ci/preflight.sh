@@ -57,7 +57,7 @@ fi
 
 say "== brand =="
 old="$(git grep -n -I -E 'AureaOS|aureaos|AUREAOS' -- ':!v2/ci/preflight.sh' \
-    | grep -v 'AureaOS-tooling-and-userland' || true)"
+    | grep -v 'arcana-linux' || true)"
 if [ -n "$old" ]; then
     printf '%s\n' "$old" | sed 's/^/  old brand: /'
     fail "old brand strings remain (the repo slug is the only allowed one)"
@@ -68,6 +68,8 @@ grep -q 'DISTRO_NAME="Arcana Linux"' iso-v2/config/arcana-port.sh || fail "os-re
 grep -q 'ISO_DISTNAME="Arcana Linux"' iso-v2/info.sh || fail "ISO name"
 grep -q '^export ISO_SLUG="Arcana"$' iso-v2/info.sh || fail "ISO file name slug"
 grep -q 'AccentColor=196,49,71' iso-v2/config/arcana/kdeglobals || fail "KDE accent"
+git grep -q 'github.io/arcana-linux' -- site/index.html config/pika-install config/pika-target-config \
+    || fail "the site or the installer does not use the arcana-linux repository URL"
 ok "identity strings"
 
 say "== paths that must not contain a space =="

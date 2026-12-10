@@ -92,7 +92,7 @@ jobs:
             *) should_push=true ;;
           esac
           # A registry path must be lowercase, and the repository name is not
-          # (AureaOS-tooling-and-userland), so fold it before building the ref.
+          # (arcana-linux), so fold it before building the ref.
           repo="$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
           {
             echo "tag=$tag"
